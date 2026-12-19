@@ -112,6 +112,11 @@ async function request<T>(
 
 // Auth APIs
 export const authApi = {
+  sendRegisterOtp: (email: string, phone?: string) =>
+    request('/api/auth/register/send-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email, ...(phone ? { phone } : {}) }),
+    }),
   register: (data: object) =>
     request('/api/auth/register', { method: 'POST', body: JSON.stringify(data) }),
   login: (data: object) =>

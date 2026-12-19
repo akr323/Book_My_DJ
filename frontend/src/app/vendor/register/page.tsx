@@ -25,6 +25,9 @@ export default function VendorRegisterPage() {
     event_types: ['Wedding', 'Birthday Party', 'Corporate Event'],
     languages: ['Hindi', 'English', 'Odia'],
   });
+  const [step, setStep] = useState<'form' | 'otp'>('form');
+  const [otp, setOtp] = useState('');
+  const [debugOtp, setDebugOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -44,13 +47,30 @@ export default function VendorRegisterPage() {
     setLoading(true);
 
     try {
-      // 1. Register vendor user
+      const otpRes: any = await authApi.sendRegisterOtp(formData.email.trim(), formData.phone.trim());
+      setDebugOtp(otpRes.debug_otp || '');
+      setStep('otp');
+    } catch (err: any) {
+      setError(err.message || 'Unable to send verification OTP. Please check inputs.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyAndRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      // 1. Verify Email OTP and create vendor user
       const tokens: any = await authApi.register({
         full_name: formData.full_name,
-        phone: formData.phone,
-        email: formData.email.trim() ? formData.email : undefined,
+        phone: formData.phone.trim(),
+        email: formData.email.trim(),
         password: formData.password,
         role: 'vendor',
+        otp: otp.trim(),
       });
 
       // 2. Setup vendor profile
@@ -70,11 +90,15 @@ export default function VendorRegisterPage() {
         tokens.access_token
       );
 
-      const userProfile: any = await authApi.me(tokens.access_token);
-      setAuth(userProfile, tokens);
+      const userProfile: any = tokens.user || (await authApi.me(tokens.access_token));
+      setAuth(userProfile, {
+        access_token: tokens.access_token,
+        refresh_token: tokens.refresh_token,
+        token_type: tokens.token_type || 'bearer',
+      });
       setSubmitted(true);
     } catch (err: any) {
-      setError(err.message || 'Registration failed. Please check inputs.');
+      setError(err.message || 'OTP verification or registration failed.');
     } finally {
       setLoading(false);
     }
@@ -132,6 +156,7 @@ export default function VendorRegisterPage() {
             </div>
           )}
 
+          {step === 'form' ? (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#0084FF] mb-3">
@@ -334,9 +359,57 @@ export default function VendorRegisterPage() {
               disabled={loading}
               className="w-full py-3.5 rounded-xl text-sm font-bold btn-primary disabled:opacity-50"
             >
-              {loading ? 'Submitting Application...' : 'Register as DJ Partner'}
+              {loading ? 'Sending Email OTP...' : 'Continue to Email Verification'}
             </button>
           </form>
+          ) : (
+            <form onSubmit={handleVerifyAndRegister} className="space-y-5 max-w-md mx-auto py-4">
+              <div className="text-center">
+                <div className="w-12 h-12 bg-blue-50 border border-blue-100 text-[#0084FF] rounded-2xl flex items-center justify-center mx-auto mb-3">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <h3 className="font-display text-lg font-black text-[#171717]">Verify Business Email</h3>
+                <p className="text-xs text-[#6B7280] mt-1">
+                  Enter the 6-digit OTP sent to <strong className="text-[#171717]">{formData.email}</strong>
+                </p>
+                {debugOtp && (
+                  <p className="mt-2 text-xs text-[#0084FF] bg-blue-50 border border-blue-100 p-2 rounded-lg font-mono">
+                    Development OTP: <strong>{debugOtp}</strong>
+                  </p>
+                )}
+              </div>
+
+              <input
+                type="text"
+                required
+                maxLength={6}
+                placeholder="123456"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                className="w-full text-center tracking-widest text-2xl font-bold py-3 rounded-xl border border-gray-200 bg-[#F8FAFC] text-[#171717] focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+              />
+
+              <button
+                type="submit"
+                disabled={loading || otp.length < 4}
+                className="w-full py-3.5 rounded-xl text-sm font-bold btn-primary disabled:opacity-50"
+              >
+                {loading ? 'Verifying & Submitting...' : 'Verify Email & Register as DJ Partner'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('form');
+                  setOtp('');
+                  setError('');
+                }}
+                className="w-full text-xs text-[#6B7280] hover:text-[#171717] underline"
+              >
+                Back &amp; Edit Details
+              </button>
+            </form>
+          )}
 
           <div className="mt-6 text-center text-xs text-[#6B7280]">
             <span>Already registered as DJ owner? </span>

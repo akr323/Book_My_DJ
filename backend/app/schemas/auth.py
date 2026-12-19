@@ -7,9 +7,10 @@ from app.models.user import UserRole
 class UserRegisterSchema(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100)
     phone: str = Field(..., pattern=r"^\+?[1-9]\d{9,14}$")
-    email: Optional[EmailStr] = None
+    email: EmailStr
     password: str = Field(..., min_length=8)
     role: UserRole = UserRole.customer
+    otp: str = Field(..., min_length=4, max_length=6)
 
     @validator("role")
     def validate_public_role(cls, v):
@@ -84,6 +85,11 @@ class OTPLoginSendSchema(BaseModel):
 class OTPLoginVerifySchema(BaseModel):
     phone: str = Field(..., pattern=r"^\+?[1-9]\d{9,14}$")
     otp: str = Field(..., min_length=4, max_length=6)
+
+
+class RegisterOTPSendSchema(BaseModel):
+    email: EmailStr
+    phone: Optional[str] = Field(default=None, pattern=r"^\+?[1-9]\d{9,14}$")
 
 
 class EmailOTPSendSchema(BaseModel):

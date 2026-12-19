@@ -21,7 +21,6 @@ export default function RegisterPage() {
   const [debugOtp, setDebugOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [registeredTokens, setRegisteredTokens] = useState<any>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,22 +28,26 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      // 1. Register user
+      // 1. Send pre-registration Email OTP (user is NOT created yet)
       const emailClean = formData.email.trim();
-      const tokens: any = await authApi.register({
-        ...formData,
-        email: emailClean,
-      });
-      setRegisteredTokens(tokens);
-
-      // 2. Request Email OTP
-      const otpRes: any = await authApi.sendEmailOtp(emailClean, 'verify');
-      if (otpRes.debug_otp) {
-        setDebugOtp(otpRes.debug_otp);
-      }
+      const otpRes: any = await authApi.sendRegisterOtp(emailClean, formData.phone.trim());
+      setDebugOtp(otpRes.debug_otp || '');
       setStep('otp');
     } catch (err: any) {
-      setError(err.message || 'Registration failed. Try again.');
+      setError(err.message || 'Unable to send verification OTP. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const otpRes: any = await authApi.sendRegisterOtp(formData.email.trim(), formData.phone.trim());
+      setDebugOtp(otpRes.debug_otp || '');
+    } catch (err: any) {
+      setError(err.message || 'Failed to resend OTP.');
     } finally {
       setLoading(false);
     }
@@ -56,17 +59,18 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const resp: any = await authApi.verifyEmailOtp(formData.email.trim(), otp);
+      // 2. Verify OTP and create customer account only after OTP succeeds
+      const resp: any = await authApi.register({
+        ...formData,
+        email: formData.email.trim(),
+        otp: otp.trim(),
+      });
       if (resp?.access_token && resp?.user) {
         setAuth(resp.user, {
           access_token: resp.access_token,
           refresh_token: resp.refresh_token,
           token_type: resp.token_type || 'bearer',
         });
-        router.push('/customer/dashboard');
-      } else if (registeredTokens) {
-        const userProfile: any = await authApi.me(registeredTokens.access_token);
-        setAuth(userProfile, registeredTokens);
         router.push('/customer/dashboard');
       } else {
         router.push('/login');
@@ -193,7 +197,7 @@ export default function RegisterPage() {
                 disabled={loading}
                 className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20 mt-2"
               >
-                {loading ? 'Creating Account...' : 'Continue to Email Verification'}
+                {loading ? 'Sending Verification OTP...' : 'Continue to Email Verification'}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
@@ -221,7 +225,7 @@ export default function RegisterPage() {
                   maxLength={6}
                   placeholder="Enter 6-digit OTP"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                   className="block w-full text-center tracking-widest text-xl font-bold py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white focus:outline-none focus:border-[#F72568] transition"
                 />
               </div>
@@ -231,9 +235,31 @@ export default function RegisterPage() {
                 disabled={loading || otp.length < 4}
                 className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20"
               >
-                {loading ? 'Verifying...' : 'Verify & Enter Marketplace'}
+                {loading ? 'Verifying & Creating Account...' : 'Verify Email & Create Account'}
                 <CheckCircle className="w-4 h-4" />
               </button>
+
+              <div className="flex items-center justify-between text-xs pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep('form');
+                    setOtp('');
+                    setError('');
+                  }}
+                  className="text-[#9297A3] hover:text-white underline"
+                >
+                  Edit Details
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={handleResendOtp}
+                  className="text-[#F72568] hover:underline font-bold disabled:opacity-50"
+                >
+                  Resend OTP
+                </button>
+              </div>
             </form>
           )}
 

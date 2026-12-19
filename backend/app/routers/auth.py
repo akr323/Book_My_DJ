@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+import hashlib
 import secrets
 import uuid
 
 from app.database import get_db
-from app.models.user import User, UserRole
+from app.models.user import User, UserRole, EmailVerification
 from app.models.vendor import VendorProfile
 from app.models.chat import AuditLog
 from app.schemas.auth import (
@@ -15,7 +16,7 @@ from app.schemas.auth import (
     PasswordResetRequestSchema, PasswordResetSchema, UserResponseSchema,
     LoginResponseSchema, MFAVerifyTOTPSchema,
     OTPLoginSendSchema, OTPLoginVerifySchema,
-    EmailOTPSendSchema, EmailOTPVerifySchema,
+    RegisterOTPSendSchema, EmailOTPSendSchema, EmailOTPVerifySchema,
 )
 from app.utils.email import send_otp_email
 from app.utils.security import (
@@ -33,28 +34,129 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 _otp_store: dict = {}
 
 
-@router.post("/register", response_model=TokenSchema, status_code=status.HTTP_201_CREATED)
+def _hash_email_otp(email: str, otp: str) -> str:
+    """Compute keyed SHA-256 digest for pre-registration email OTP verification."""
+    raw = f"{email.strip().lower()}:{otp.strip()}:{settings.SECRET_KEY}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _phone_variants(phone: str) -> list[str]:
+    clean = phone.strip()
+    digits = "".join(filter(str.isdigit, clean))
+    last10 = digits[-10:] if len(digits) >= 10 else digits
+    return list(set([clean, digits, last10, f"+91{last10}"]))
+
+
+@router.post("/register/send-otp")
+async def send_register_email_otp(data: RegisterOTPSendSchema, db: AsyncSession = Depends(get_db)):
+    """Validate uniqueness and send an email OTP before creating a user account."""
+    email_clean = data.email.strip().lower()
+    existing_email = await db.execute(select(User).where(func.lower(User.email) == email_clean))
+    if existing_email.scalars().first():
+        raise HTTPException(status_code=400, detail="Email already registered. Please log in instead.")
+
+    if data.phone:
+        existing_phone = await db.execute(select(User).where(User.phone.in_(_phone_variants(data.phone))))
+        if existing_phone.scalars().first():
+            raise HTTPException(status_code=400, detail="Phone number already registered. Please log in instead.")
+
+    otp = generate_otp()
+    otp_hash = _hash_email_otp(email_clean, otp)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
+
+    existing_verif = await db.execute(
+        select(EmailVerification).where(func.lower(EmailVerification.email) == email_clean)
+    )
+    verification = existing_verif.scalars().first()
+    if verification:
+        verification.email = email_clean
+        verification.otp_hash = otp_hash
+        verification.attempts = 0
+        verification.expires_at = expires_at
+    else:
+        verification = EmailVerification(
+            id=uuid.uuid4(),
+            email=email_clean,
+            otp_hash=otp_hash,
+            attempts=0,
+            expires_at=expires_at,
+        )
+        db.add(verification)
+    await db.commit()
+
+    try:
+        sent_via_smtp = await send_otp_email(email_clean, otp, purpose="verify")
+    except Exception as exc:
+        await db.delete(verification)
+        await db.commit()
+        print(f"[Register Email OTP Error] Failed sending to {email_clean}: {exc}")
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to send OTP email right now. Please check email settings or try again.",
+        )
+
+    resp = {"message": f"Verification OTP sent to {email_clean}"}
+    if settings.ENVIRONMENT == "development" and not sent_via_smtp:
+        resp["debug_otp"] = otp
+    return resp
+
+
+@router.post("/register", response_model=LoginResponseSchema, status_code=status.HTTP_201_CREATED)
 async def register(data: UserRegisterSchema, db: AsyncSession = Depends(get_db)):
+    email_clean = data.email.strip().lower()
+    phone_clean = data.phone.strip()
+
     # Check if phone exists
-    result = await db.execute(select(User).where(User.phone == data.phone))
-    if result.scalar_one_or_none():
+    result = await db.execute(select(User).where(User.phone.in_(_phone_variants(phone_clean))))
+    if result.scalars().first():
         raise HTTPException(status_code=400, detail="Phone number already registered")
 
-    # Check email uniqueness if provided
-    email_clean = data.email.strip().lower() if data.email else None
-    if email_clean:
-        result = await db.execute(select(User).where(func.lower(User.email) == email_clean))
-        if result.scalar_one_or_none():
-            raise HTTPException(status_code=400, detail="Email already registered")
+    # Check email uniqueness
+    result = await db.execute(select(User).where(func.lower(User.email) == email_clean))
+    if result.scalars().first():
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    # Require pre-registration email OTP verification before creating user
+    verif_result = await db.execute(
+        select(EmailVerification).where(func.lower(EmailVerification.email) == email_clean)
+    )
+    verification = verif_result.scalars().first()
+    if not verification:
+        raise HTTPException(
+            status_code=400,
+            detail="Email OTP not found or expired. Please request a new verification OTP.",
+        )
+
+    if datetime.now(timezone.utc) > verification.expires_at:
+        await db.delete(verification)
+        await db.commit()
+        raise HTTPException(status_code=400, detail="OTP expired. Please request a new verification OTP.")
+
+    if verification.attempts >= 5:
+        await db.delete(verification)
+        await db.commit()
+        raise HTTPException(status_code=400, detail="Too many incorrect OTP attempts. Request a new OTP.")
+
+    expected_hash = _hash_email_otp(email_clean, data.otp)
+    if not secrets.compare_digest(verification.otp_hash, expected_hash):
+        verification.attempts += 1
+        await db.commit()
+        raise HTTPException(status_code=400, detail="Incorrect OTP. Please try again.")
+
+    # OTP verified — create user account now
+    await db.delete(verification)
 
     user = User(
         id=uuid.uuid4(),
-        phone=data.phone,
+        phone=phone_clean,
         email=email_clean,
-        full_name=data.full_name,
+        full_name=data.full_name.strip(),
         password_hash=hash_password(data.password),
         role=data.role,
         is_active=True,
+        is_email_verified=True,
+        is_verified=True,
+        last_login=datetime.now(timezone.utc),
     )
     db.add(user)
     await db.flush()
@@ -79,9 +181,10 @@ async def register(data: UserRegisterSchema, db: AsyncSession = Depends(get_db))
 
     role_value = user.role.value if hasattr(user.role, "value") else str(user.role)
     token_data = {"sub": str(user.id), "role": role_value}
-    return TokenSchema(
+    return LoginResponseSchema(
         access_token=create_access_token(token_data),
         refresh_token=create_refresh_token(token_data),
+        user=UserResponseSchema.from_orm(user),
     )
 
 
@@ -237,7 +340,7 @@ async def send_email_otp(data: EmailOTPSendSchema, db: AsyncSession = Depends(ge
 
     otp = generate_otp()
     user.otp_code = otp
-    user.otp_expires_at = datetime.utcnow() + timedelta(minutes=10)
+    user.otp_expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
     await db.commit()
 
     try:
@@ -281,7 +384,12 @@ async def verify_email_otp(data: EmailOTPVerifySchema, db: AsyncSession = Depend
     if not user.otp_code or not user.otp_expires_at:
         raise HTTPException(status_code=400, detail="OTP not found or expired. Request a new one.")
 
-    if datetime.utcnow() > user.otp_expires_at:
+    expires_at = (
+        user.otp_expires_at
+        if user.otp_expires_at.tzinfo is not None
+        else user.otp_expires_at.replace(tzinfo=timezone.utc)
+    )
+    if datetime.now(timezone.utc) > expires_at:
         user.otp_code = None
         user.otp_expires_at = None
         await db.commit()
@@ -294,7 +402,7 @@ async def verify_email_otp(data: EmailOTPVerifySchema, db: AsyncSession = Depend
     user.otp_expires_at = None
     user.is_email_verified = True
     user.is_verified = True
-    user.last_login = datetime.utcnow()
+    user.last_login = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(user)
 
