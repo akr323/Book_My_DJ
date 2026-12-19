@@ -2,6 +2,7 @@ import asyncio
 from email.message import EmailMessage
 import smtplib
 import ssl
+import httpx
 from app.config import settings
 
 
@@ -31,11 +32,43 @@ def _send_smtp_sync(to_email: str, subject: str, text_body: str, html_body: str)
             server.send_message(msg)
 
 
+async def _send_via_brevo_api(
+    api_key: str,
+    from_email: str,
+    from_name: str,
+    to_email: str,
+    subject: str,
+    text_body: str,
+    html_body: str,
+) -> None:
+    """Send transactional email via Brevo HTTPS REST API (port 443)."""
+    payload = {
+        "sender": {"name": from_name or "Book My DJ", "email": from_email},
+        "to": [{"email": to_email}],
+        "subject": subject,
+        "textContent": text_body,
+        "htmlContent": html_body,
+    }
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        response = await client.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "api-key": api_key,
+                "accept": "application/json",
+                "content-type": "application/json",
+            },
+            json=payload,
+        )
+    if response.status_code >= 400:
+        raise RuntimeError(f"Brevo API error {response.status_code}: {response.text}")
+
+
 async def send_otp_email(to_email: str, otp: str, purpose: str = "login") -> bool:
     """Send a 6-digit verification OTP to the user's email address.
 
-    Returns True when sent via SMTP, or False when running locally without SMTP credentials.
-    Raises RuntimeError if SMTP is unconfigured in production or delivery fails.
+    Prefers Brevo HTTPS API when BREVO_API_KEY is set, falling back to SMTP.
+    Returns True when sent via a provider, or False when running locally without email config.
+    Raises RuntimeError if unconfigured in production or delivery fails.
     """
     action_label = "Email Verification" if purpose == "verify" else "Login Verification"
     subject = f"{otp} is your {settings.APP_NAME} {action_label} Code"
@@ -60,14 +93,22 @@ async def send_otp_email(to_email: str, otp: str, purpose: str = "login") -> boo
     </div>
     """
 
+    brevo_key = (settings.BREVO_API_KEY or "").strip()
     smtp_user = (settings.SMTP_USER or "").strip()
     smtp_password = (settings.SMTP_PASSWORD or "").strip()
+    from_email = (settings.EMAILS_FROM_EMAIL or smtp_user).strip()
+    from_name = (settings.EMAILS_FROM_NAME or settings.APP_NAME).strip()
 
-    if not smtp_user or not smtp_password:
-        if settings.ENVIRONMENT == "development":
-            print(f"[EMAIL DEV] OTP for {to_email} ({purpose}): {otp}")
-            return False
-        raise RuntimeError("SMTP_USER and SMTP_PASSWORD are not configured on the server.")
+    if brevo_key:
+        await _send_via_brevo_api(brevo_key, from_email, from_name, to_email, subject, text_body, html_body)
+        return True
 
-    await asyncio.to_thread(_send_smtp_sync, to_email, subject, text_body, html_body)
-    return True
+    if smtp_user and smtp_password:
+        await asyncio.to_thread(_send_smtp_sync, to_email, subject, text_body, html_body)
+        return True
+
+    if settings.ENVIRONMENT == "development":
+        print(f"[EMAIL DEV] OTP for {to_email} ({purpose}): {otp}")
+        return False
+
+    raise RuntimeError("BREVO_API_KEY or SMTP credentials are not configured on the server.")
