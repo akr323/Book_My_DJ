@@ -1,0 +1,129 @@
+{
+  "en": {
+    "nav": {
+      "home": "Home",
+      "explore": "Explore DJs",
+      "categories": "Categories",
+      "how_it_works": "How It Works",
+      "become_partner": "Become a DJ Partner",
+      "login": "Login",
+      "signup": "Sign Up"
+    },
+    "hero": {
+      "headline": "Find the Perfect DJ for Your Celebration",
+      "subtitle": "Discover and book professional DJs near you for weddings, parties, festivals, and every special occasion.",
+      "search_placeholder_city": "City, Locality or PIN Code",
+      "search_placeholder_date": "Event Date",
+      "search_placeholder_category": "Event Category",
+      "search_btn": "Search DJs"
+    },
+    "sections": {
+      "popular_djs": "Popular DJs Near You",
+      "top_rated": "Top-Rated DJ Owners",
+      "featured": "Featured DJs",
+      "popular_cities": "Popular Cities",
+      "browse_category": "Browse by Event Category",
+      "how_it_works": "How DJ Wale Works",
+      "why_choose": "Why Choose DJ Wale?",
+      "become_partner": "Become a DJ Partner",
+      "testimonials": "What Our Customers Say",
+      "faq": "Frequently Asked Questions"
+    },
+    "booking": {
+      "book_now": "Book Now",
+      "check_availability": "Check Availability",
+      "view_profile": "View Profile",
+      "call_dj": "Call DJ",
+      "chat": "Chat",
+      "add_to_compare": "Add to Compare",
+      "total_amount": "Total Amount",
+      "advance_payment": "Advance Payment",
+      "remaining_payment": "Remaining Payment"
+    },
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "in_progress": "In Progress"
+    }
+  },
+  "hi": {
+    "nav": {
+      "home": "होम",
+      "explore": "DJ खोजें",
+      "categories": "श्रेणियाँ",
+      "how_it_works": "कैसे काम करता है",
+      "become_partner": "DJ पार्टनर बनें",
+      "login": "लॉग इन",
+      "signup": "साइन अप"
+    },
+    "hero": {
+      "headline": "अपने उत्सव के लिए परफेक्ट DJ खोजें",
+      "subtitle": "शादियों, पार्टियों, त्योहारों और हर खास मौके के लिए अपने पास के प्रोफेशनल DJ को खोजें और बुक करें।",
+      "search_placeholder_city": "शहर, लोकलिटी या पिन कोड",
+      "search_placeholder_date": "इवेंट की तारीख",
+      "search_placeholder_category": "इवेंट कैटेगरी",
+      "search_btn": "DJ खोजें"
+    },
+    "sections": {
+      "popular_djs": "आपके पास के लोकप्रिय DJ",
+      "top_rated": "टॉप रेटेड DJ ओनर",
+      "featured": "फीचर्ड DJ",
+      "popular_cities": "लोकप्रिय शहर",
+      "browse_category": "इवेंट कैटेगरी के अनुसार खोजें",
+      "how_it_works": "DJ Wale कैसे काम करता है",
+      "why_choose": "DJ Wale क्यों चुनें?",
+      "become_partner": "DJ पार्टनर बनें",
+      "testimonials": "हमारे ग्राहक क्या कहते हैं",
+      "faq": "अक्सर पूछे जाने वाले सवाल"
+    },
+    "booking": {
+      "book_now": "अभी बुक करें",
+      "check_availability": "उपलब्धता जांचें",
+      "view_profile": "प्रोफाइल देखें",
+      "call_dj": "DJ को कॉल करें",
+      "chat": "चैट करें",
+      "add_to_compare": "तुलना में जोड़ें",
+      "total_amount": "कुल राशि",
+      "advance_payment": "अग्रिम भुगतान",
+      "remaining_payment": "शेष भुगतान"
+    },
+    "status": {
+      "pending": "लंबित",
+      "confirmed": "पुष्टि की गई",
+      "completed": "पूर्ण",
+      "cancelled": "रद्द",
+      "in_progress": "प्रगति में"
+    }
+  },
+  "or": {
+    "nav": {
+      "home": "ହୋମ",
+      "explore": "DJ ଖୋଜନ୍ତୁ",
+      "categories": "ବର୍ଗ",
+      "how_it_works": "କିପରି କାମ କରେ",
+      "become_partner": "DJ ଅଂଶୀଦାର ହୁଅନ୍ତୁ",
+      "login": "ଲଗ ଇନ",
+      "signup": "ସାଇନ ଅପ"
+    },
+    "hero": {
+      "headline": "ଆପଣଙ୍କ ଉତ୍ସବ ପାଇଁ ସଠିକ DJ ଖୋଜନ୍ତୁ",
+      "subtitle": "ବିବାହ, ପାର୍ଟି, ଉତ୍ସବ ଏବଂ ପ୍ରତ୍ୟେକ ବିଶେଷ ଅବସରରେ ଆପଣଙ୍କ ନିକଟ ପ୍ରଫେସନାଲ DJ ଙ୍କୁ ଆବିଷ୍କାର କରନ୍ତୁ ଏବଂ ବୁକ କରନ୍ତୁ।",
+      "search_placeholder_city": "ସହର, ଲୋକାଲିଟି ବା ପିନ କୋଡ",
+      "search_placeholder_date": "ଇଭେଣ୍ଟ ତାରିଖ",
+      "search_placeholder_category": "ଇଭେଣ୍ଟ ବର୍ଗ",
+      "search_btn": "DJ ଖୋଜ"
+    },
+    "booking": {
+      "book_now": "ବୁକ କରନ୍ତୁ",
+      "view_profile": "ପ୍ରୋଫାଇଲ ଦେଖନ୍ତୁ",
+      "call_dj": "DJ କୁ ଫୋନ କରନ୍ତୁ",
+      "chat": "ଚ୍ୟାଟ",
+      "total_amount": "ମୋଟ ରାଶି",
+      "advance_payment": "ଆଗୁଆ ପ୍ରଦାନ",
+      "remaining_payment": "ଅବଶିଷ୍ଟ ପ୍ରଦାନ"
+    }
+  }
+}
+

@@ -1,0 +1,86 @@
+name: djwale
+
+services:
+  db:
+    image: postgres:16
+    container_name: djwale-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: djwale
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d djwale"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: djwale-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: djwale-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - ENVIRONMENT=development
+      - DEBUG=True
+      - BACKEND_URL=http://localhost:8000
+      - FRONTEND_URL=http://localhost:3000
+      - DATABASE_URL=postgresql+asyncpg://postgres:password@db:5432/djwale
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=local-dev-secret-key-djwale-super-secure-32bytes
+      - COMMISSION_RATE=10.0
+      - ADVANCE_PERCENTAGE=20.0
+      - BOOKING_LOCK_MINUTES=10
+      - MEDIA_DIR=/app/media
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - media_data:/app/media
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=http://localhost:8000
+    container_name: djwale-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - INTERNAL_API_URL=http://backend:8000
+      - PORT=3000
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+    name: backend_pgdata
+    external: true
+  media_data:
+    name: djwale_media_data

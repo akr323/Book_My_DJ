@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/* ── DJ WALE DESIGN SYSTEM (Clean, Authentic, Anti-Slop) ─────────── */
+:root {
+  /* Intentional Blue & Slate Palette (No generic neon/mesh gradients) */
+  --blue: #0066CC;
+  --blue-hover: #0052A3;
+  --blue-light: #EBF4FF;
+  --blue-border: #BFDBFE;
+
+  /* Surfaces & Canvas */
+  --bg-white: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --bg-muted: #F1F5F9;
+  
+  /* High-Contrast Typography */
+  --text-main: #0F172A;
+  --text-body: #334155;
+  --text-muted: #64748B;
+  --border-light: #E2E8F0;
+  --border-medium: #CBD5E1;
+
+  /* Dark Audio Stage & Dashboard Palette */
+  --dash-bg: #0B0F17;
+  --dash-card: #131A26;
+  --dash-border: #1E293B;
+  --dash-text: #F8FAFC;
+  --dash-muted: #94A3B8;
+
+  /* Typography */
+  --font-display: var(--font-outfit), 'Outfit', system-ui, sans-serif;
+  --font-body: var(--font-inter), 'Inter', system-ui, sans-serif;
+
+  /* Compatibility aliases */
+  --green: #0066CC;
+  --green-dark: #0052A3;
+  --green-light: #3B82F6;
+  --border: #E2E8F0;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-white);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* ── CLEAN SYSTEM SCROLLBAR ─────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* ── FOCUS RING & SELECTION ─────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid #0066CC;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+/* ── SOLID, PURPOSEFUL BUTTONS ──────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #0066CC;
+  color: #FFFFFF;
+  font-weight: 600;
+  padding: 0.65rem 1.4rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+  border: 1px solid #0052A3;
+  font-size: 0.875rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+.btn-primary:hover {
+  background-color: #0052A3;
+}
+.btn-primary:active {
+  background-color: #004080;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #FFFFFF;
+  color: #0F172A;
+  font-weight: 600;
+  padding: 0.65rem 1.4rem;
+  border-radius: 0.5rem;
+  border: 1px solid #CBD5E1;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+  font-size: 0.875rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.btn-secondary:hover {
+  border-color: #94A3B8;
+  background-color: #F8FAFC;
+  color: #0066CC;
+}
+
+/* ── TACTILE, CLEAN CARDS (NO GLASS SLOP) ───────────────────────── */
+.card-white {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.card-white:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.card-dark {
+  background: var(--dash-card);
+  border: 1px solid var(--dash-border);
+  border-radius: 0.75rem;
+}
+
+/* ── LOADING SKELETON ───────────────────────────────────────────── */
+@keyframes pulseSubtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.skeleton {
+  background-color: #E2E8F0;
+  animation: pulseSubtle 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

@@ -1,0 +1,356 @@
+from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from datetime import datetime, timedelta
+import uuid
+
+from app.database import get_db
+from app.models.user import User, UserRole
+from app.models.vendor import VendorProfile
+from app.models.chat import AuditLog
+from app.schemas.auth import (
+    UserRegisterSchema, UserLoginSchema, OTPSendSchema,
+    OTPVerifySchema, TokenSchema, TokenRefreshSchema,
+    PasswordResetRequestSchema, PasswordResetSchema, UserResponseSchema,
+    LoginResponseSchema, MFAVerifyTOTPSchema,
+    OTPLoginSendSchema, OTPLoginVerifySchema
+)
+from app.utils.security import (
+    hash_password, verify_password, create_access_token,
+    create_refresh_token, decode_token, generate_otp, generate_slug,
+    create_mfa_token, generate_totp_secret, get_totp_uri,
+    verify_totp_code, generate_totp_qr_data_url
+)
+from app.middleware.auth import get_current_user
+from app.config import settings
+
+router = APIRouter(prefix="/api/auth", tags=["Authentication"])
+
+# In-memory OTP store (use Redis in production)
+_otp_store: dict = {}
+
+
+@router.post("/register", response_model=TokenSchema, status_code=status.HTTP_201_CREATED)
+async def register(data: UserRegisterSchema, db: AsyncSession = Depends(get_db)):
+    # Check if phone exists
+    result = await db.execute(select(User).where(User.phone == data.phone))
+    if result.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="Phone number already registered")
+
+    # Check email uniqueness if provided
+    if data.email:
+        result = await db.execute(select(User).where(User.email == data.email))
+        if result.scalar_one_or_none():
+            raise HTTPException(status_code=400, detail="Email already registered")
+
+    user = User(
+        id=uuid.uuid4(),
+        phone=data.phone,
+        email=data.email,
+        full_name=data.full_name,
+        password_hash=hash_password(data.password),
+        role=data.role,
+        is_active=True,
+    )
+    db.add(user)
+    await db.flush()
+
+    # If registering as vendor, create pending vendor profile placeholder
+    if data.role == UserRole.vendor:
+        slug = generate_slug(data.full_name, str(user.id)[:8])
+        vendor = VendorProfile(
+            id=uuid.uuid4(),
+            user_id=user.id,
+            business_name=data.full_name,
+            slug=slug,
+            owner_name=data.full_name,
+            city="",
+            state="",
+            status="pending",
+        )
+        db.add(vendor)
+
+    await db.commit()
+    await db.refresh(user)
+
+    token_data = {"sub": str(user.id), "role": user.role}
+    return TokenSchema(
+        access_token=create_access_token(token_data),
+        refresh_token=create_refresh_token(token_data),
+    )
+
+
+@router.post("/login", response_model=LoginResponseSchema)
+async def login(data: UserLoginSchema, request: Request, db: AsyncSession = Depends(get_db)):
+    phone_clean = data.phone.strip()
+    digits = "".join(filter(str.isdigit, phone_clean))
+    last10 = digits[-10:] if len(digits) >= 10 else digits
+    phone_variants = list(set([phone_clean, digits, last10, f"+91{last10}"]))
+    result = await db.execute(select(User).where(User.phone.in_(phone_variants)))
+    user = result.scalars().first()
+
+    if not user or not verify_password(data.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid phone or password")
+
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Account suspended. Contact support.")
+
+    # SUPER ADMIN: Enforce Google Authenticator (TOTP)
+    if user.role == UserRole.super_admin:
+        # Check if TOTP is already configured
+        if user.is_totp_enabled and user.totp_secret:
+            temp_token = create_mfa_token({
+                "sub": str(user.id),
+                "role": user.role.value,
+                "purpose": "mfa_login"
+            })
+            return LoginResponseSchema(
+                mfa_required=True,
+                mfa_type="totp",
+                mfa_setup_required=False,
+                temp_token=temp_token,
+            )
+        else:
+            # First-time Super Admin TOTP Setup: Generate secret and QR code
+            secret = user.totp_secret or generate_totp_secret()
+            user.totp_secret = secret
+            await db.commit()
+
+            totp_uri = get_totp_uri(secret, user.phone, issuer="DJ Wale Platform")
+            qr_code_data_url = generate_totp_qr_data_url(totp_uri)
+            temp_token = create_mfa_token({
+                "sub": str(user.id),
+                "role": user.role.value,
+                "purpose": "mfa_setup"
+            })
+
+            return LoginResponseSchema(
+                mfa_required=True,
+                mfa_type="totp",
+                mfa_setup_required=True,
+                temp_token=temp_token,
+                totp_secret=secret,
+                totp_uri=totp_uri,
+                qr_code_url=qr_code_data_url,
+            )
+
+    # Standard customer / vendor / admin login
+    user.last_login = datetime.utcnow()
+    await db.commit()
+
+    token_data = {"sub": str(user.id), "role": user.role.value if hasattr(user.role, 'value') else str(user.role)}
+    return LoginResponseSchema(
+        access_token=create_access_token(token_data),
+        refresh_token=create_refresh_token(token_data),
+        user=UserResponseSchema.from_orm(user),
+    )
+
+
+@router.post("/mfa/verify-totp", response_model=LoginResponseSchema)
+async def verify_mfa_totp(data: MFAVerifyTOTPSchema, request: Request, db: AsyncSession = Depends(get_db)):
+    """Verify 6-digit Google Authenticator TOTP for Super Admin login."""
+    payload = decode_token(data.temp_token)
+    if not payload or payload.get("type") != "mfa_pending":
+        raise HTTPException(status_code=401, detail="MFA verification session expired or invalid. Please log in again.")
+
+    user_id = payload.get("sub")
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="User not found or inactive")
+
+    if not user.totp_secret:
+        raise HTTPException(status_code=400, detail="TOTP secret not initialized. Please log in again.")
+
+    # Verify 6-digit code against Google Authenticator
+    is_valid = verify_totp_code(user.totp_secret, data.code)
+    if not is_valid:
+        # Record failed attempt in audit log
+        failed_log = AuditLog(
+            id=uuid.uuid4(),
+            user_id=user.id,
+            action="MFA_TOTP_FAILED",
+            resource_type="auth",
+            resource_id=str(user.id),
+            ip_address=request.client.host if request.client else None,
+            details=f"Invalid Google Authenticator code attempt for Super Admin {user.phone}",
+        )
+        db.add(failed_log)
+        await db.commit()
+        raise HTTPException(status_code=400, detail="Invalid 6-digit Authenticator code. Check your device clock.")
+
+    # Mark TOTP as permanently enabled on first successful verification
+    is_first_setup = not user.is_totp_enabled
+    if is_first_setup:
+        user.is_totp_enabled = True
+
+    user.last_login = datetime.utcnow()
+
+    # Record successful login in audit log
+    success_log = AuditLog(
+        id=uuid.uuid4(),
+        user_id=user.id,
+        action="MFA_TOTP_SUCCESS" if not is_first_setup else "MFA_TOTP_SETUP_COMPLETE",
+        resource_type="auth",
+        resource_id=str(user.id),
+        ip_address=request.client.host if request.client else None,
+        details=f"Super Admin {user.phone} successfully authenticated via Google Authenticator.",
+    )
+    db.add(success_log)
+    await db.commit()
+
+    token_data = {"sub": str(user.id), "role": user.role.value if hasattr(user.role, 'value') else str(user.role)}
+    return LoginResponseSchema(
+        access_token=create_access_token(token_data),
+        refresh_token=create_refresh_token(token_data),
+        user=UserResponseSchema.from_orm(user),
+    )
+
+
+@router.post("/login-otp/send")
+async def send_login_otp(data: OTPLoginSendSchema, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
+    """Send login OTP specifically for Customer or DJ Business Owner."""
+    result = await db.execute(select(User).where(User.phone == data.phone))
+    user = result.scalar_one_or_none()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="Phone number is not registered. Please sign up.")
+
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Account suspended. Contact support.")
+
+    # Super Admin cannot bypass TOTP using regular SMS OTP
+    if user.role == UserRole.super_admin:
+        raise HTTPException(status_code=403, detail="Super Admin must use password and Google Authenticator login.")
+
+    otp = generate_otp()
+    expires_at = datetime.utcnow() + timedelta(minutes=10)
+    _otp_store[f"login:{data.phone}"] = {"otp": otp, "expires_at": expires_at, "user_id": str(user.id)}
+
+    background_tasks.add_task(_send_sms_otp, data.phone, otp)
+
+    resp = {
+        "message": f"Verification OTP sent to {data.phone}",
+        "role": user.role.value if hasattr(user.role, 'value') else str(user.role),
+    }
+    if settings.ENVIRONMENT == "development":
+        resp["debug_otp"] = otp
+
+    return resp
+
+
+@router.post("/login-otp/verify", response_model=LoginResponseSchema)
+async def verify_login_otp(data: OTPLoginVerifySchema, db: AsyncSession = Depends(get_db)):
+    """Verify phone OTP and authenticate Customer or DJ Business Owner."""
+    key = f"login:{data.phone}"
+    stored = _otp_store.get(key)
+    if not stored:
+        raise HTTPException(status_code=400, detail="OTP not found or expired. Request a new one.")
+
+    if datetime.utcnow() > stored["expires_at"]:
+        _otp_store.pop(key, None)
+        raise HTTPException(status_code=400, detail="OTP expired. Request a new one.")
+
+    if stored["otp"] != data.otp.strip():
+        raise HTTPException(status_code=400, detail="Incorrect OTP. Please try again.")
+
+    # Successful verification
+    _otp_store.pop(key, None)
+    result = await db.execute(select(User).where(User.phone == data.phone))
+    user = result.scalar_one_or_none()
+
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="User not found or inactive")
+
+    user.last_login = datetime.utcnow()
+    user.is_phone_verified = True
+    await db.commit()
+
+    token_data = {"sub": str(user.id), "role": user.role.value if hasattr(user.role, 'value') else str(user.role)}
+    return LoginResponseSchema(
+        access_token=create_access_token(token_data),
+        refresh_token=create_refresh_token(token_data),
+        user=UserResponseSchema.from_orm(user),
+    )
+
+
+@router.post("/send-otp")
+async def send_otp(data: OTPSendSchema, background_tasks: BackgroundTasks):
+    otp = generate_otp()
+    expires_at = datetime.utcnow() + timedelta(minutes=10)
+    _otp_store[data.phone] = {"otp": otp, "expires_at": expires_at}
+
+    # In production: send via SMS provider
+    background_tasks.add_task(_send_sms_otp, data.phone, otp)
+
+    # During development, return OTP in response (REMOVE IN PRODUCTION)
+    response = {"message": "OTP sent successfully"}
+    if settings.ENVIRONMENT == "development":
+        response["debug_otp"] = otp  # type: ignore
+
+    return response
+
+
+async def _send_sms_otp(phone: str, otp: str):
+    """Send OTP via SMS - integrate with SMS provider."""
+    # TODO: Integrate with Fast2SMS, MSG91, or Twilio
+    print(f"[SMS] Sending OTP {otp} to {phone}")
+
+
+@router.post("/verify-otp")
+async def verify_otp(data: OTPVerifySchema, db: AsyncSession = Depends(get_db)):
+    stored = _otp_store.get(data.phone)
+    if not stored:
+        raise HTTPException(status_code=400, detail="OTP not found. Request a new one.")
+
+    if datetime.utcnow() > stored["expires_at"]:
+        _otp_store.pop(data.phone, None)
+        raise HTTPException(status_code=400, detail="OTP expired. Request a new one.")
+
+    if stored["otp"] != data.otp:
+        raise HTTPException(status_code=400, detail="Invalid OTP")
+
+    _otp_store.pop(data.phone, None)
+
+    # Mark user phone as verified
+    result = await db.execute(select(User).where(User.phone == data.phone))
+    user = result.scalar_one_or_none()
+    if user:
+        user.is_phone_verified = True
+        user.is_verified = True
+        await db.commit()
+
+    return {"message": "Phone verified successfully", "verified": True}
+
+
+@router.post("/refresh", response_model=TokenSchema)
+async def refresh_token(data: TokenRefreshSchema, db: AsyncSession = Depends(get_db)):
+    payload = decode_token(data.refresh_token)
+    if not payload or payload.get("type") != "refresh":
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+
+    user_id = payload.get("sub")
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="User not found")
+
+    token_data = {"sub": str(user.id), "role": user.role}
+    return TokenSchema(
+        access_token=create_access_token(token_data),
+        refresh_token=create_refresh_token(token_data),
+    )
+
+
+@router.get("/me", response_model=UserResponseSchema)
+async def get_me(current_user: User = Depends(get_current_user)):
+    return current_user
+
+
+@router.post("/logout")
+async def logout():
+    # JWT stateless - client deletes tokens. For production use Redis blacklist.
+    return {"message": "Logged out successfully"}
+
