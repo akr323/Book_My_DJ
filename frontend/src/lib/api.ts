@@ -1,9 +1,37 @@
+const DEFAULT_PROD_API_URL = 'https://book-my-dj.onrender.com';
+const stripTrailingSlash = (url: string) => url.replace(/\/+$/, '');
+
 const isServer = typeof window === 'undefined';
+const publicApiUrl = process.env.NEXT_PUBLIC_API_URL
+  ? stripTrailingSlash(process.env.NEXT_PUBLIC_API_URL)
+  : '';
+const isLocalPublicUrl =
+  publicApiUrl.includes('localhost') || publicApiUrl.includes('127.0.0.1');
+
 export const API_BASE = isServer
-  ? (process.env.INTERNAL_API_URL || 'http://backend:8000')
-  : (process.env.NEXT_PUBLIC_API_URL && !process.env.NEXT_PUBLIC_API_URL.includes('localhost') && !process.env.NEXT_PUBLIC_API_URL.includes('127.0.0.1')
-      ? process.env.NEXT_PUBLIC_API_URL
-      : '');
+  ? stripTrailingSlash(
+      process.env.INTERNAL_API_URL ||
+        publicApiUrl ||
+        (process.env.NODE_ENV === 'production'
+          ? DEFAULT_PROD_API_URL
+          : 'http://127.0.0.1:8000')
+    )
+  : publicApiUrl && !isLocalPublicUrl
+    ? publicApiUrl
+    : process.env.NODE_ENV === 'production'
+      ? DEFAULT_PROD_API_URL
+      : '';
+
+export const getWsBaseUrl = () => {
+  if (API_BASE) {
+    return API_BASE.replace(/^http/, 'ws');
+  }
+  if (typeof window !== 'undefined') {
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${wsProtocol}//${window.location.hostname}:8000`;
+  }
+  return DEFAULT_PROD_API_URL.replace(/^http/, 'ws');
+};
 
 const getHeaders = (token?: string, isFormData = false) => {
   const h: Record<string, string> = {};

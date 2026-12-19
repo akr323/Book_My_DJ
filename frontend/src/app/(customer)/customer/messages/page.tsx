@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
@@ -9,7 +9,7 @@ import {
   Phone,
   CheckCheck,
 } from 'lucide-react';
-import { chatApi, API_BASE } from '@/lib/api';
+import { chatApi, getWsBaseUrl } from '@/lib/api';
 import { useAuthStore } from '@/store';
 import type { Conversation, Message } from '@/types';
 
@@ -58,7 +58,7 @@ function MessagesContent() {
       .catch(() => setMessages([]));
 
     // Connect WebSocket
-    const wsUrl = `${API_BASE.replace(/^http/, 'ws')}/ws/chat/${activeConvId}?token=${tokens.access_token}`;
+    const wsUrl = `${getWsBaseUrl()}/ws/chat/${activeConvId}?token=${tokens.access_token}`;
     const ws = new WebSocket(wsUrl);
 
     ws.onmessage = (event) => {
