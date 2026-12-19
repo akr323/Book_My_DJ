@@ -1,47 +1,38 @@
 @import "tailwindcss";
 
-/* ── DJ WALE DESIGN SYSTEM (Clean, Authentic, Anti-Slop) ─────────── */
+/* ── BOOK MY DJ DESIGN SYSTEM (Premium Entertainment Marketplace) ── */
 :root {
-  /* Intentional Blue & Slate Palette (No generic neon/mesh gradients) */
-  --blue: #0066CC;
-  --blue-hover: #0052A3;
-  --blue-light: #EBF4FF;
-  --blue-border: #BFDBFE;
-
-  /* Surfaces & Canvas */
+  /* Approved Brand Color Palette */
+  --bg-primary: #08090D;
+  --bg-secondary-dark: #111318;
+  --bg-card-dark: #171A22;
   --bg-white: #FFFFFF;
-  --bg-subtle: #F8FAFC;
-  --bg-muted: #F1F5F9;
+  --bg-light: #F7F7F9;
   
-  /* High-Contrast Typography */
-  --text-main: #0F172A;
-  --text-body: #334155;
-  --text-muted: #64748B;
-  --border-light: #E2E8F0;
-  --border-medium: #CBD5E1;
+  --text-on-dark: #FFFFFF;
+  --text-on-light: #151515;
+  --text-secondary: #9297A3;
 
-  /* Dark Audio Stage & Dashboard Palette */
-  --dash-bg: #0B0F17;
-  --dash-card: #131A26;
-  --dash-border: #1E293B;
-  --dash-text: #F8FAFC;
-  --dash-muted: #94A3B8;
+  --accent-pink: #F72568;
+  --accent-pink-hover: #FF477E;
+  --accent-pink-subtle: rgba(247, 37, 104, 0.12);
+
+  --border-dark: #30323B;
+  --border-light: #E7E8ED;
 
   /* Typography */
   --font-display: var(--font-outfit), 'Outfit', system-ui, sans-serif;
   --font-body: var(--font-inter), 'Inter', system-ui, sans-serif;
 
-  /* Compatibility aliases */
-  --green: #0066CC;
-  --green-dark: #0052A3;
-  --green-light: #3B82F6;
-  --border: #E2E8F0;
+  /* Compatibility Aliases */
+  --blue: #F72568;
+  --blue-hover: #FF477E;
 }
 
 body {
   font-family: var(--font-body);
   background-color: var(--bg-white);
-  color: var(--text-main);
+  color: var(--text-on-light);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -51,55 +42,58 @@ h1, h2, h3, h4, .font-display {
   letter-spacing: -0.02em;
 }
 
-/* ── CLEAN SYSTEM SCROLLBAR ─────────────────────────────────────── */
+/* ── SYSTEM SCROLLBAR ─────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: #111318;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #30323B;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #F72568;
 }
 
-/* ── FOCUS RING & SELECTION ─────────────────────────────────────── */
+/* ── FOCUS RING & SELECTION ───────────────────────────────────────── */
 *:focus-visible {
-  outline: 2px solid #0066CC;
+  outline: 2px solid #F72568;
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #DBEAFE;
-  color: #1E40AF;
+  background: rgba(247, 37, 104, 0.25);
+  color: #FFFFFF;
 }
 
-/* ── SOLID, PURPOSEFUL BUTTONS ──────────────────────────────────── */
+/* ── PREMIUM BUTTONS ──────────────────────────────────────────────── */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: #0066CC;
+  background-color: #F72568;
   color: #FFFFFF;
-  font-weight: 600;
-  padding: 0.65rem 1.4rem;
-  border-radius: 0.5rem;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  font-weight: 700;
+  padding: 0.7rem 1.6rem;
+  border-radius: 0.75rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
-  border: 1px solid #0052A3;
+  border: 1px solid #FF477E;
   font-size: 0.875rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 14px rgba(247, 37, 104, 0.3);
 }
 .btn-primary:hover {
-  background-color: #0052A3;
+  background-color: #FF477E;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(247, 37, 104, 0.45);
 }
 .btn-primary:active {
-  background-color: #004080;
+  background-color: #D61B56;
+  transform: translateY(0);
 }
 
 .btn-secondary {
@@ -107,49 +101,72 @@ h1, h2, h3, h4, .font-display {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: #FFFFFF;
-  color: #0F172A;
+  background-color: rgba(23, 26, 34, 0.8);
+  color: #FFFFFF;
   font-weight: 600;
-  padding: 0.65rem 1.4rem;
-  border-radius: 0.5rem;
-  border: 1px solid #CBD5E1;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  padding: 0.7rem 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid #30323B;
+  transition: all 0.2s ease;
   cursor: pointer;
   font-size: 0.875rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  backdrop-filter: blur(8px);
 }
 .btn-secondary:hover {
-  border-color: #94A3B8;
-  background-color: #F8FAFC;
-  color: #0066CC;
+  border-color: #F72568;
+  color: #FFFFFF;
+  background-color: #171A22;
 }
 
-/* ── TACTILE, CLEAN CARDS (NO GLASS SLOP) ───────────────────────── */
+/* ── REFINED GLASSMORPHISM (NON-SLOP) ────────────────────────────── */
+.glass-panel {
+  background: rgba(23, 26, 34, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.glass-search-bar {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(231, 232, 237, 0.8);
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* ── CARD SURFACES ───────────────────────────────────────────────── */
 .card-white {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border: 1px solid #E7E8ED;
+  border-radius: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .card-white:hover {
-  border-color: #CBD5E1;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  border-color: #D0D2DA;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
 .card-dark {
-  background: var(--dash-card);
-  border: 1px solid var(--dash-border);
-  border-radius: 0.75rem;
+  background: #171A22;
+  border: 1px solid #30323B;
+  border-radius: 1rem;
+  transition: all 0.2s ease;
+}
+.card-dark:hover {
+  border-color: #4A4D59;
 }
 
-/* ── LOADING SKELETON ───────────────────────────────────────────── */
+/* ── SKELETON LOADER ─────────────────────────────────────────────── */
 @keyframes pulseSubtle {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  50% { opacity: 0.4; }
 }
 
 .skeleton {
-  background-color: #E2E8F0;
+  background-color: #1F232D;
   animation: pulseSubtle 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }

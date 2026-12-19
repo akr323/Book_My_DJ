@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import {
   Phone,
   Lock,
-  Music2,
   ArrowRight,
   ShieldCheck,
   Smartphone,
@@ -104,35 +103,32 @@ export default function LoginPage() {
     setOtpLoading(true);
 
     try {
-      const resp: any = await authApi.sendLoginOtp(otpPhone);
+      const resp: any = await authApi.sendOtp(otpPhone);
       setOtpSent(true);
-      if (resp.debug_otp) {
-        setDebugOtp(resp.debug_otp);
-      }
+      if (resp.otp) setDebugOtp(resp.otp);
     } catch (err: any) {
-      setError(err.message || 'Could not send verification OTP.');
+      setError(err.message || 'Failed to send OTP. Please check phone number.');
     } finally {
       setOtpLoading(false);
     }
   };
 
-  // 4. Customer / DJ Owner OTP Verify
+  // 4. Customer / DJ Owner OTP Verification
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setOtpLoading(true);
 
     try {
-      const resp: any = await authApi.verifyLoginOtp(otpPhone, otpCode.trim());
+      const resp: any = await authApi.verifyOtp(otpPhone, otpCode);
       await finishLogin(resp);
     } catch (err: any) {
-      setError(err.message || 'Invalid or expired OTP code.');
+      setError(err.message || 'Invalid verification OTP.');
     } finally {
       setOtpLoading(false);
     }
   };
 
-  // Common successful login redirect
   const finishLogin = async (resp: any) => {
     setAuth(resp.user, {
       access_token: resp.access_token,
@@ -152,27 +148,34 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-12 flex flex-col justify-center bg-[#F7FAFF] text-[#171717] px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen pt-24 pb-12 flex flex-col justify-center bg-[#08090D] text-white px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link href="/" className="inline-flex items-center gap-2.5 mb-4 group">
-          <div className="w-12 h-12 bg-gradient-to-tr from-[#0066CC] to-[#0084FF] rounded-2xl flex items-center justify-center shadow-lg shadow-[#0084FF]/25 group-hover:scale-105 transition-transform">
-            <Music2 className="w-6 h-6 text-white" />
+        <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
+          <div className="flex items-end gap-1 h-7">
+            <span className="w-1.5 h-3 bg-[#F72568] rounded-full"></span>
+            <span className="w-1.5 h-6 bg-[#F72568] rounded-full"></span>
+            <span className="w-1.5 h-4 bg-[#F72568] rounded-full"></span>
+            <span className="w-1.5 h-7 bg-[#F72568] rounded-full"></span>
+            <span className="w-1.5 h-5 bg-[#F72568] rounded-full"></span>
           </div>
+          <span className="font-display font-black text-2xl tracking-tight text-white">
+            Book My <span className="text-[#F72568]">DJ</span>
+          </span>
         </Link>
-        <h2 className="font-display text-3xl font-black text-[#171717] tracking-tight">
-          Welcome back to <span className="text-[#0084FF]">DJ Wale</span>
+        <h2 className="font-display text-2xl sm:text-3xl font-black text-white tracking-tight">
+          Welcome back
         </h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-[#6B7280]">
-          Pan-India DJ Booking & Sound Marketplace
+        <p className="mt-1.5 text-xs sm:text-sm text-[#9297A3]">
+          India&apos;s Premier DJ Booking Marketplace
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-xl rounded-3xl border border-gray-100 sm:px-10">
+        <div className="bg-[#171A22] py-8 px-6 shadow-2xl rounded-3xl border border-[#30323B] sm:px-10">
 
           {/* Top Switcher Tabs (Only visible when not in MFA screen) */}
           {!mfaActive && (
-            <div className="flex items-center p-1 bg-gray-100/80 border border-gray-200/60 rounded-2xl mb-6">
+            <div className="flex items-center p-1 bg-[#111318] border border-[#30323B] rounded-2xl mb-6">
               <button
                 type="button"
                 onClick={() => {
@@ -181,8 +184,8 @@ export default function LoginPage() {
                 }}
                 className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
                   loginMode === 'password'
-                    ? 'bg-gradient-to-r from-[#0084FF] to-[#0066CC] text-white shadow-xs'
-                    : 'text-gray-600 hover:text-[#171717]'
+                    ? 'bg-[#F72568] text-white shadow-md shadow-[#F72568]/20'
+                    : 'text-[#9297A3] hover:text-white'
                 }`}
               >
                 Password Login
@@ -195,8 +198,8 @@ export default function LoginPage() {
                 }}
                 className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
                   loginMode === 'otp'
-                    ? 'bg-gradient-to-r from-[#0084FF] to-[#0066CC] text-white shadow-xs'
-                    : 'text-gray-600 hover:text-[#171717]'
+                    ? 'bg-[#F72568] text-white shadow-md shadow-[#F72568]/20'
+                    : 'text-[#9297A3] hover:text-white'
                 }`}
               >
                 Phone OTP Login
@@ -205,8 +208,8 @@ export default function LoginPage() {
           )}
 
           {error && (
-            <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-950/40 border border-rose-800 text-rose-300 text-xs font-bold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 flex-shrink-0 text-rose-400" />
               <span>{error}</span>
             </div>
           )}
@@ -215,13 +218,13 @@ export default function LoginPage() {
           {mfaActive ? (
             <div className="space-y-6">
               <div className="text-center">
-                <div className="inline-flex p-3 rounded-2xl bg-blue-50 border border-blue-100 text-[#0084FF] mb-2">
+                <div className="inline-flex p-3 rounded-2xl bg-[#F72568]/15 border border-[#F72568]/30 text-[#F72568] mb-2">
                   <Smartphone className="w-6 h-6" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#171717]">
+                <h3 className="font-display text-base font-bold text-white">
                   Google Authenticator Verification
                 </h3>
-                <p className="text-xs text-[#6B7280] mt-1">
+                <p className="text-xs text-[#9297A3] mt-1">
                   {mfaData?.isSetup
                     ? 'Initial Setup: Scan QR code with Google Authenticator app'
                     : 'Enter the 6-digit code from your Google Authenticator app'}
@@ -230,7 +233,7 @@ export default function LoginPage() {
 
               {/* If Initial Setup: Display QR Code and Base32 Secret */}
               {mfaData?.isSetup && mfaData.qrUrl && (
-                <div className="p-4 bg-[#F8FAFC] rounded-2xl border border-gray-200 text-center space-y-3">
+                <div className="p-4 bg-[#111318] rounded-2xl border border-[#30323B] text-center space-y-3">
                   <div className="flex justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -240,10 +243,10 @@ export default function LoginPage() {
                     />
                   </div>
                   <div>
-                    <span className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider block">
+                    <span className="text-[11px] font-semibold text-[#9297A3] uppercase tracking-wider block">
                       Or Enter Setup Key Manually:
                     </span>
-                    <code className="text-xs font-mono font-bold text-[#0084FF] select-all bg-white px-2 py-1 rounded-md border border-gray-200">
+                    <code className="text-xs font-mono font-bold text-[#F72568] select-all bg-[#171A22] px-2 py-1 rounded-md border border-[#30323B]">
                       {mfaData.secret}
                     </code>
                   </div>
@@ -252,7 +255,7 @@ export default function LoginPage() {
 
               <form onSubmit={handleMfaVerify} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5 text-center">
+                  <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5 text-center">
                     6-Digit Security Code
                   </label>
                   <input
@@ -263,14 +266,14 @@ export default function LoginPage() {
                     placeholder="123456"
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
-                    className="block w-full text-center tracking-widest text-2xl font-mono py-3 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                    className="block w-full text-center tracking-widest text-2xl font-mono py-3 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3]/50 focus:outline-none focus:border-[#F72568] transition"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={mfaLoading || totpCode.length !== 6}
-                  className="w-full flex justify-center items-center gap-2 py-3.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#0084FF] to-[#0066CC] hover:from-[#0073e6] hover:to-[#0055b3] transition-all disabled:opacity-50 shadow-md shadow-[#0084FF]/25"
+                  className="w-full flex justify-center items-center gap-2 py-3.5 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20"
                 >
                   {mfaLoading ? 'Verifying...' : 'Verify & Enter Super Admin'}
                   <CheckCircle className="w-4 h-4" />
@@ -283,7 +286,7 @@ export default function LoginPage() {
                     setTotpCode('');
                     setError('');
                   }}
-                  className="w-full text-xs text-[#6B7280] hover:text-[#171717] text-center"
+                  className="w-full text-xs text-[#9297A3] hover:text-white text-center transition"
                 >
                   Back to Login
                 </button>
@@ -293,12 +296,12 @@ export default function LoginPage() {
             /* SCREEN B: Standard Password Login */
             <form className="space-y-4" onSubmit={handlePasswordSubmit}>
               <div>
-                <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5">
+                <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
                   Phone Number
                 </label>
                 <div className="relative rounded-xl">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Phone className="h-4 w-4 text-[#0084FF]" />
+                    <Phone className="h-4 w-4 text-[#F72568]" />
                   </div>
                   <input
                     type="tel"
@@ -306,18 +309,18 @@ export default function LoginPage() {
                     placeholder="+919876543210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 text-xs focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                    className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5">
+                <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
                   Password
                 </label>
                 <div className="relative rounded-xl">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-4 w-4 text-[#0084FF]" />
+                    <Lock className="h-4 w-4 text-[#F72568]" />
                   </div>
                   <input
                     type="password"
@@ -325,7 +328,7 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 text-xs focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                    className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
                   />
                 </div>
               </div>
@@ -333,7 +336,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#0084FF] to-[#0066CC] hover:from-[#0073e6] hover:to-[#0055b3] transition-all disabled:opacity-50 shadow-md shadow-[#0084FF]/25"
+                className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20"
               >
                 {loading ? 'Authenticating...' : 'Sign In'}
                 <ArrowRight className="w-4 h-4" />
@@ -345,12 +348,12 @@ export default function LoginPage() {
               {!otpSent ? (
                 <form onSubmit={handleSendOtp} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5">
+                    <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
                       Registered Phone Number
                     </label>
                     <div className="relative rounded-xl">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Phone className="h-4 w-4 text-[#0084FF]" />
+                        <Phone className="h-4 w-4 text-[#F72568]" />
                       </div>
                       <input
                         type="tel"
@@ -358,7 +361,7 @@ export default function LoginPage() {
                         placeholder="+919876543210"
                         value={otpPhone}
                         onChange={(e) => setOtpPhone(e.target.value)}
-                        className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 text-xs focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                        className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
                       />
                     </div>
                   </div>
@@ -366,7 +369,7 @@ export default function LoginPage() {
                   <button
                     type="submit"
                     disabled={otpLoading || !otpPhone}
-                    className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#0084FF] to-[#0066CC] hover:from-[#0073e6] hover:to-[#0055b3] transition-all disabled:opacity-50 shadow-md shadow-[#0084FF]/25"
+                    className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20"
                   >
                     {otpLoading ? 'Sending OTP...' : 'Send Verification OTP'}
                     <ArrowRight className="w-4 h-4" />
@@ -374,25 +377,25 @@ export default function LoginPage() {
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
-                  <div className="p-3 bg-[#F8FAFC] border border-gray-200 rounded-xl text-xs text-[#6B7280] flex justify-between items-center">
-                    <span>OTP sent to: <strong className="text-[#171717]">{otpPhone}</strong></span>
+                  <div className="p-3 bg-[#111318] border border-[#30323B] rounded-xl text-xs text-[#9297A3] flex justify-between items-center">
+                    <span>OTP sent to: <strong className="text-white">{otpPhone}</strong></span>
                     <button
                       type="button"
                       onClick={() => setOtpSent(false)}
-                      className="text-xs text-[#0084FF] underline font-bold"
+                      className="text-xs text-[#F72568] underline font-bold"
                     >
                       Change
                     </button>
                   </div>
 
                   {debugOtp && (
-                    <div className="p-2 bg-blue-50 border border-blue-200 text-[#0084FF] rounded-lg text-xs font-mono text-center font-bold">
+                    <div className="p-2 bg-[#F72568]/10 border border-[#F72568]/30 text-[#F72568] rounded-lg text-xs font-mono text-center font-bold">
                       Dev Demo OTP: {debugOtp}
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5">
+                    <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
                       Enter 6-Digit SMS OTP
                     </label>
                     <input
@@ -403,14 +406,14 @@ export default function LoginPage() {
                       placeholder="123456"
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                      className="block w-full text-center tracking-widest text-2xl font-mono py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                      className="block w-full text-center tracking-widest text-2xl font-mono py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] focus:outline-none focus:border-[#F72568] transition"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={otpLoading || otpCode.length < 4}
-                    className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#0084FF] to-[#0066CC] hover:from-[#0073e6] hover:to-[#0055b3] transition-all disabled:opacity-50 shadow-md shadow-[#0084FF]/25"
+                    className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20"
                   >
                     {otpLoading ? 'Verifying...' : 'Verify OTP & Log In'}
                     <CheckCircle className="w-4 h-4" />
@@ -423,19 +426,19 @@ export default function LoginPage() {
           {/* Links Footer */}
           {!mfaActive && (
             <>
-              <div className="mt-6 text-center text-xs text-[#6B7280]">
+              <div className="mt-6 text-center text-xs text-[#9297A3]">
                 Don&apos;t have an account?{' '}
-                <Link href="/register" className="font-bold text-[#0084FF] hover:underline">
+                <Link href="/register" className="font-bold text-[#F72568] hover:underline">
                   Sign up as Customer
                 </Link>
               </div>
 
-              <div className="mt-4 pt-4 border-t border-gray-100 text-center">
+              <div className="mt-4 pt-4 border-t border-[#30323B] text-center">
                 <Link
                   href="/vendor/register"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-700 hover:text-[#0084FF] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9297A3] hover:text-white transition-colors"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#0084FF]" />
+                  <ShieldCheck className="w-4 h-4 text-[#F72568]" />
                   Are you a DJ Owner? Partner with us
                 </Link>
               </div>

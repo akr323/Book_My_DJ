@@ -1,34 +1,52 @@
 'use client';
 import Link from 'next/link';
-import { Music2, Phone, Mail, MapPin, Share2, Globe, MessageSquare, Video, ShieldCheck } from 'lucide-react';
+import { Mail, MapPin, Share2, Globe, MessageSquare, Video, ShieldCheck } from 'lucide-react';
 
-const EVENT_CATS = ['Wedding', 'Birthday Party', 'Corporate Event', 'College Fest', 'Religious Events'];
-const CITIES = ['Mumbai', 'Delhi', 'Bhubaneswar', 'Kolkata', 'Bengaluru', 'Hyderabad', 'Pune', 'Jaipur'];
+function SoundwaveIcon() {
+  return (
+    <div className="flex items-center gap-[3px] h-6" aria-hidden="true">
+      <span className="w-[3px] h-3.5 rounded-full bg-[#F72568]" />
+      <span className="w-[3px] h-5.5 rounded-full bg-[#F72568]" />
+      <span className="w-[3px] h-7 rounded-full bg-[#F72568]" />
+      <span className="w-[3px] h-4.5 rounded-full bg-[#F72568]" />
+      <span className="w-[3px] h-2.5 rounded-full bg-[#F72568]" />
+    </div>
+  );
+}
+
+const EVENT_CATS = [
+  'Wedding',
+  'Sangeet',
+  'Birthday',
+  'Corporate',
+  'College Fest',
+  'Private Party',
+  'Engagement',
+  'Festival'
+];
 
 export default function Footer() {
   return (
-    <footer className="bg-[#090D16] text-[#94A3B8] border-t border-[#263247]">
+    <footer className="bg-[#08090D] text-[#9297A3] border-t border-[#30323B]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
 
           {/* Brand & Mission */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-2.5 group inline-flex">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0066CC] to-[#0084FF] flex items-center justify-center shadow-md shadow-[#0084FF]/30 group-hover:scale-105 transition-transform">
-                <Music2 className="w-4.5 h-4.5 text-white" />
-              </div>
+              <SoundwaveIcon />
               <span className="text-2xl font-display font-black text-white tracking-tight">
-                DJ <span className="text-[#0084FF]">Wale</span>
+                Book My <span className="text-[#F72568]">DJ</span>
               </span>
             </Link>
 
-            <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed max-w-sm">
-              India&apos;s premier DJ booking marketplace. Discover verified DJ owners, professional sound systems, intelligent lighting, and stage setups for weddings, festivals, and celebrations Pan-India.
+            <p className="text-xs sm:text-sm text-[#9297A3] leading-relaxed max-w-sm">
+              India&apos;s premier DJ booking marketplace. Discover verified DJ professionals, concert line arrays, intelligent stage lighting, and sound rigs for weddings, sangeet, fests, and corporate celebrations across India.
             </p>
 
             <div className="flex items-center gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-[#60B1FF] text-xs font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5" /> 100% Verified Partners
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F72568]/10 border border-[#F72568]/25 text-[#FF477E] text-xs font-semibold">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#F72568]" /> 100% Verified Partners
               </span>
             </div>
 
@@ -36,9 +54,9 @@ export default function Footer() {
               {[Share2, Globe, MessageSquare, Video].map((Icon, i) => (
                 <div
                   key={i}
-                  className="w-9 h-9 rounded-xl bg-[#151D2B] border border-[#263247] flex items-center justify-center transition-all hover:border-[#0084FF] hover:text-[#0084FF] cursor-pointer group"
+                  className="w-9 h-9 rounded-xl bg-[#171A22] border border-[#30323B] flex items-center justify-center transition-all hover:border-[#F72568] hover:text-[#F72568] cursor-pointer group"
                 >
-                  <Icon className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0084FF] transition-colors" />
+                  <Icon className="w-4 h-4 text-[#9297A3] group-hover:text-[#F72568] transition-colors" />
                 </div>
               ))}
             </div>
@@ -52,15 +70,15 @@ export default function Footer() {
             <ul className="space-y-2.5 text-xs">
               {[
                 { label: 'Explore DJs', href: '/explore' },
-                { label: 'Compare Equipment', href: '/compare' },
+                { label: 'Compare Rigs', href: '/compare' },
                 { label: 'How It Works', href: '/how-it-works' },
                 { label: 'Become a Partner', href: '/become-a-partner' },
-                { label: 'About DJ Wale', href: '/about' },
+                { label: 'About Us', href: '/about' },
                 { label: 'Support & Help', href: '/contact' },
-                { label: 'FAQ', href: '/faq' },
+                { label: 'Frequently Asked Questions', href: '/faq' },
               ].map(({ label, href }) => (
                 <li key={href}>
-                  <Link href={href} className="text-[#94A3B8] hover:text-[#0084FF] transition-colors">
+                  <Link href={href} className="text-[#9297A3] hover:text-white transition-colors">
                     {label}
                   </Link>
                 </li>
@@ -71,14 +89,14 @@ export default function Footer() {
           {/* Categories */}
           <div>
             <h4 className="font-display font-bold text-white mb-4 text-xs tracking-wider uppercase">
-              Event Types
+              Event Categories
             </h4>
             <ul className="space-y-2.5 text-xs">
               {EVENT_CATS.map((cat) => (
                 <li key={cat}>
                   <Link
                     href={`/explore?event_type=${encodeURIComponent(cat)}`}
-                    className="text-[#94A3B8] hover:text-[#0084FF] transition-colors"
+                    className="text-[#9297A3] hover:text-[#F72568] transition-colors"
                   >
                     {cat}
                   </Link>
@@ -90,19 +108,20 @@ export default function Footer() {
           {/* Contact & Support */}
           <div>
             <h4 className="font-display font-bold text-white mb-4 text-xs tracking-wider uppercase">
-              Contact Us
+              Connect With Us
             </h4>
             <ul className="space-y-3 mb-6 text-xs">
-              <li className="flex items-center gap-2 text-[#94A3B8]">
-                <Phone className="w-3.5 h-3.5 text-[#0084FF]" />
-                <span>+91 82604 85959</span>
+              <li className="flex items-center gap-2 text-[#9297A3]">
+                <Mail className="w-3.5 h-3.5 text-[#F72568] flex-shrink-0" />
+                <a
+                  href="mailto:bookmydj0@gmail.com"
+                  className="hover:text-white transition-colors"
+                >
+                  bookmydj0@gmail.com
+                </a>
               </li>
-              <li className="flex items-center gap-2 text-[#94A3B8]">
-                <Mail className="w-3.5 h-3.5 text-[#0084FF]" />
-                <span>support@djwale.com</span>
-              </li>
-              <li className="flex items-start gap-2 text-[#94A3B8]">
-                <MapPin className="w-3.5 h-3.5 text-[#0084FF] mt-0.5 flex-shrink-0" />
+              <li className="flex items-start gap-2 text-[#9297A3]">
+                <MapPin className="w-3.5 h-3.5 text-[#F72568] mt-0.5 flex-shrink-0" />
                 <span>Pan-India Marketplace Operations</span>
               </li>
             </ul>
@@ -110,7 +129,7 @@ export default function Footer() {
             <div className="pt-2">
               <Link
                 href="/vendor/register"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-gradient-to-r from-[#0084FF] to-[#0066CC] px-3.5 py-2 rounded-xl shadow-md shadow-[#0084FF]/20 hover:shadow-lg transition-all"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] px-4 py-2 rounded-xl shadow-md shadow-[#F72568]/20 transition"
               >
                 Join as DJ Partner →
               </Link>
@@ -120,8 +139,8 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-[#263247] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B]">
-          <p>© {new Date().getFullYear()} DJ Wale Platform. All rights reserved.</p>
+        <div className="mt-12 pt-8 border-t border-[#30323B] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9297A3]">
+          <p>© {new Date().getFullYear()} Book My DJ. All rights reserved.</p>
           <div className="flex gap-6">
             <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
             <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>

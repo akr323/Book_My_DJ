@@ -149,6 +149,7 @@ export const djApi = {
   profile: (slug: string) => request(`/api/djs/${slug}`),
   availability: (vendorId: string, year: number, month: number) =>
     request(`/api/djs/${vendorId}/availability?year=${year}&month=${month}`),
+  featured: () => request('/api/djs/featured'),
 };
 
 // Bookings APIs

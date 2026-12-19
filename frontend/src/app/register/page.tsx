@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Phone, Lock, User, Mail, ArrowRight, CheckCircle, ShieldCheck, Music2 } from 'lucide-react';
+import { Phone, Lock, User, Mail, ArrowRight, CheckCircle, ShieldCheck } from 'lucide-react';
 import { authApi } from '@/lib/api';
 import { useAuthStore } from '@/store';
 
@@ -71,25 +71,32 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-12 flex flex-col justify-center bg-[#F7FAFF] text-[#171717] px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen pt-24 pb-12 flex flex-col justify-center bg-[#08090D] text-white px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link href="/" className="inline-flex items-center gap-2.5 mb-4 group">
-          <div className="w-12 h-12 bg-gradient-to-tr from-[#0066CC] to-[#0084FF] rounded-2xl flex items-center justify-center shadow-lg shadow-[#0084FF]/25 group-hover:scale-105 transition-transform">
-            <Music2 className="w-6 h-6 text-white" />
+        <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
+          <div className="flex items-end gap-1 h-7">
+            <span className="w-1.5 h-3 bg-[#F72568] rounded-full"></span>
+            <span className="w-1.5 h-6 bg-[#F72568] rounded-full"></span>
+            <span className="w-1.5 h-4 bg-[#F72568] rounded-full"></span>
+            <span className="w-1.5 h-7 bg-[#F72568] rounded-full"></span>
+            <span className="w-1.5 h-5 bg-[#F72568] rounded-full"></span>
           </div>
+          <span className="font-display font-black text-2xl tracking-tight text-white">
+            Book My <span className="text-[#F72568]">DJ</span>
+          </span>
         </Link>
-        <h2 className="font-display text-3xl font-black text-[#171717] tracking-tight">
-          Join <span className="text-[#0084FF]">DJ Wale</span>
+        <h2 className="font-display text-2xl sm:text-3xl font-black text-white tracking-tight">
+          Create Customer Account
         </h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-[#6B7280]">
-          Book verified DJs across India for your special events
+        <p className="mt-1.5 text-xs sm:text-sm text-[#9297A3]">
+          Book verified DJs and sound systems across India
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-xl rounded-3xl border border-gray-100 sm:px-10">
+        <div className="bg-[#171A22] py-8 px-6 shadow-2xl rounded-3xl border border-[#30323B] sm:px-10">
           {error && (
-            <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold">
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-950/40 border border-rose-800 text-rose-300 text-xs font-bold">
               {error}
             </div>
           )}
@@ -97,12 +104,12 @@ export default function RegisterPage() {
           {step === 'form' ? (
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
-                <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5">
+                <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
                   Full Name
                 </label>
                 <div className="relative rounded-xl">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <User className="h-4 w-4 text-[#0084FF]" />
+                    <User className="h-4 w-4 text-[#F72568]" />
                   </div>
                   <input
                     type="text"
@@ -110,18 +117,18 @@ export default function RegisterPage() {
                     placeholder="e.g. Ramesh Kumar"
                     value={formData.full_name}
                     onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                    className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 text-xs focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                    className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5">
+                <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
                   Phone Number
                 </label>
                 <div className="relative rounded-xl">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Phone className="h-4 w-4 text-[#0084FF]" />
+                    <Phone className="h-4 w-4 text-[#F72568]" />
                   </div>
                   <input
                     type="tel"
@@ -129,36 +136,36 @@ export default function RegisterPage() {
                     placeholder="+91 9876543210"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 text-xs focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                    className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5">
+                <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
                   Email Address (Optional)
                 </label>
                 <div className="relative rounded-xl">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className="h-4 w-4 text-[#0084FF]" />
+                    <Mail className="h-4 w-4 text-[#F72568]" />
                   </div>
                   <input
                     type="email"
                     placeholder="ramesh@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 text-xs focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                    className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#6B7280] uppercase mb-1.5">
+                <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
                   Password (Min 8 characters)
                 </label>
                 <div className="relative rounded-xl">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-4 w-4 text-[#0084FF]" />
+                    <Lock className="h-4 w-4 text-[#F72568]" />
                   </div>
                   <input
                     type="password"
@@ -167,7 +174,7 @@ export default function RegisterPage() {
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] placeholder-gray-400 text-xs focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                    className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
                   />
                 </div>
               </div>
@@ -175,7 +182,7 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#0084FF] to-[#0066CC] hover:from-[#0073e6] hover:to-[#0055b3] transition-all disabled:opacity-50 shadow-md shadow-[#0084FF]/25 mt-2"
+                className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20 mt-2"
               >
                 {loading ? 'Creating Account...' : 'Continue to Phone Verification'}
                 <ArrowRight className="w-4 h-4" />
@@ -184,15 +191,15 @@ export default function RegisterPage() {
           ) : (
             <form className="space-y-4" onSubmit={handleVerifyOtp}>
               <div className="text-center py-2">
-                <div className="w-12 h-12 bg-blue-50 border border-blue-100 text-[#0084FF] rounded-full flex items-center justify-center mx-auto mb-3 shadow-xs">
+                <div className="w-12 h-12 bg-[#F72568]/15 border border-[#F72568]/30 text-[#F72568] rounded-full flex items-center justify-center mx-auto mb-3 shadow-xs">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#171717]">Verify Phone Number</h3>
-                <p className="text-xs text-[#6B7280] mt-1">
-                  OTP sent to <span className="font-semibold text-[#171717]">{formData.phone}</span>
+                <h3 className="font-display text-base font-bold text-white">Verify Phone Number</h3>
+                <p className="text-xs text-[#9297A3] mt-1">
+                  OTP sent to <span className="font-semibold text-white">{formData.phone}</span>
                 </p>
                 {debugOtp && (
-                  <p className="mt-2 text-xs text-[#0084FF] bg-blue-50 border border-blue-200 p-2 rounded-lg font-mono">
+                  <p className="mt-2 text-xs text-[#F72568] bg-[#F72568]/10 border border-[#F72568]/30 p-2 rounded-lg font-mono">
                     Development OTP: <strong>{debugOtp}</strong>
                   </p>
                 )}
@@ -206,14 +213,14 @@ export default function RegisterPage() {
                   placeholder="Enter 6-digit OTP"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
-                  className="block w-full text-center tracking-widest text-xl font-bold py-2.5 border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#171717] focus:outline-none focus:border-[#0084FF] focus:bg-white transition"
+                  className="block w-full text-center tracking-widest text-xl font-bold py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white focus:outline-none focus:border-[#F72568] transition"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || otp.length < 4}
-                className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#0084FF] to-[#0066CC] hover:from-[#0073e6] hover:to-[#0055b3] transition-all disabled:opacity-50 shadow-md shadow-[#0084FF]/25"
+                className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20"
               >
                 {loading ? 'Verifying...' : 'Verify & Enter Marketplace'}
                 <CheckCircle className="w-4 h-4" />
@@ -221,9 +228,9 @@ export default function RegisterPage() {
             </form>
           )}
 
-          <div className="mt-6 text-center text-xs text-[#6B7280]">
+          <div className="mt-6 text-center text-xs text-[#9297A3]">
             Already have an account?{' '}
-            <Link href="/login" className="font-bold text-[#0084FF] hover:underline">
+            <Link href="/login" className="font-bold text-[#F72568] hover:underline">
               Sign In
             </Link>
           </div>

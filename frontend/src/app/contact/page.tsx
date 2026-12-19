@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Phone, Mail, MapPin, Send, MessageSquare } from 'lucide-react';
+import { Mail, MapPin, Send, MessageSquare, Clock, ShieldCheck } from 'lucide-react';
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -11,91 +11,98 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen pt-24 pb-20 bg-slate-50 text-slate-900 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen pt-28 pb-20 bg-[#08090D] text-white px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-10">
         <div className="text-center">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#0066CC] block mb-1">Support & Assistance</span>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">
-            Contact DJ Wale Operations
+          <span className="text-xs font-bold uppercase tracking-wider text-[#F72568] block mb-1">Support & Assistance</span>
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-white mt-1">
+            Connect With Book My DJ
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto mt-2">
-            Questions regarding date reservations, sound gear specifications, operator onboarding, or advance payouts?
+          <p className="text-xs sm:text-sm text-[#9297A3] max-w-xl mx-auto mt-2">
+            Have questions regarding event date reservations, sound gear specifications, partner onboarding, or customer support? Reach out to our dedicated operations team.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-center">
-            <Phone className="w-5 h-5 text-[#0066CC] mx-auto mb-2" />
-            <h4 className="font-display font-bold text-sm text-slate-900">Direct Support</h4>
-            <p className="text-xs text-slate-600 mt-1 font-mono">+91 82604 85959</p>
-            <span className="text-[11px] text-slate-400 mt-1 block">9:00 AM – 9:00 PM IST</span>
+          <div className="bg-[#171A22] p-5 rounded-2xl border border-[#30323B] shadow-lg text-center">
+            <Mail className="w-5 h-5 text-[#F72568] mx-auto mb-2" />
+            <h4 className="font-display font-bold text-sm text-white">Email Inquiries</h4>
+            <a
+              href="mailto:bookmydj0@gmail.com"
+              className="text-xs text-[#F72568] hover:underline mt-1 font-mono block font-bold"
+            >
+              bookmydj0@gmail.com
+            </a>
+            <span className="text-[11px] text-[#9297A3] mt-1 block">Response within 2 hours</span>
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-center">
-            <Mail className="w-5 h-5 text-[#0066CC] mx-auto mb-2" />
-            <h4 className="font-display font-bold text-sm text-slate-900">Email Inquiries</h4>
-            <p className="text-xs text-slate-600 mt-1 font-mono">support@djwale.com</p>
-            <span className="text-[11px] text-slate-400 mt-1 block">Response within 2 hours</span>
+          <div className="bg-[#171A22] p-5 rounded-2xl border border-[#30323B] shadow-lg text-center">
+            <Clock className="w-5 h-5 text-[#F72568] mx-auto mb-2" />
+            <h4 className="font-display font-bold text-sm text-white">Support Availability</h4>
+            <p className="text-xs text-white mt-1 font-semibold">10:00 AM – 9:00 PM IST</p>
+            <span className="text-[11px] text-[#9297A3] mt-1 block">Monday through Sunday</span>
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs text-center">
-            <MapPin className="w-5 h-5 text-[#0066CC] mx-auto mb-2" />
-            <h4 className="font-display font-bold text-sm text-slate-900">Regional Coordination</h4>
-            <p className="text-xs text-slate-600 mt-1">Bhubaneswar & Delhi NCR</p>
-            <span className="text-[11px] text-slate-400 mt-1 block">Pan-India Sound Network</span>
+          <div className="bg-[#171A22] p-5 rounded-2xl border border-[#30323B] shadow-lg text-center">
+            <MapPin className="w-5 h-5 text-[#F72568] mx-auto mb-2" />
+            <h4 className="font-display font-bold text-sm text-white">Pan-India Operations</h4>
+            <p className="text-xs text-white mt-1 font-semibold">Delhi NCR & Bhubaneswar</p>
+            <span className="text-[11px] text-[#9297A3] mt-1 block">Operating in 40+ Cities</span>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 shadow-xs max-w-lg mx-auto">
+        <div className="bg-[#171A22] rounded-3xl p-6 sm:p-8 border border-[#30323B] shadow-2xl max-w-lg mx-auto">
           {submitted ? (
             <div className="text-center py-6">
-              <div className="w-10 h-10 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-2 font-bold text-base">
+              <div className="w-12 h-12 bg-[#F72568]/15 border border-[#F72568]/30 text-[#F72568] rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-xl">
                 ✓
               </div>
-              <h3 className="font-display font-bold text-base text-slate-900 mb-1">Inquiry Sent Successfully</h3>
-              <p className="text-xs text-slate-600">Our operations team will review your message and respond shortly.</p>
+              <h3 className="font-display font-black text-lg text-white mb-1">Inquiry Sent Successfully</h3>
+              <p className="text-xs text-[#9297A3]">Our team will review your message and reply to your email at the earliest.</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3.5 text-xs sm:text-sm">
-              <h3 className="font-display text-base font-bold text-slate-900 mb-2">Send an Operational Inquiry</h3>
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
+              <h3 className="font-display text-base font-bold text-white mb-2 flex items-center gap-2">
+                <Send className="w-4 h-4 text-[#F72568]" /> Send an Inquiry
+              </h3>
               <div>
-                <label className="block text-slate-700 font-semibold mb-1 text-xs">Full Name</label>
+                <label className="block text-[#9297A3] font-semibold mb-1 text-xs">Full Name</label>
                 <input
                   required
                   type="text"
                   placeholder="Your Name"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#0066CC] outline-none text-slate-900 text-xs sm:text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#30323B] bg-[#111318] focus:border-[#F72568] outline-none text-white text-xs sm:text-sm placeholder-[#9297A3]"
                 />
               </div>
               <div>
-                <label className="block text-slate-700 font-semibold mb-1 text-xs">Phone Number</label>
+                <label className="block text-[#9297A3] font-semibold mb-1 text-xs">Email Address</label>
                 <input
                   required
-                  type="tel"
-                  placeholder="+91 98765 43210"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#0066CC] outline-none text-slate-900 text-xs sm:text-sm font-mono"
+                  type="email"
+                  placeholder="your.email@example.com"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#30323B] bg-[#111318] focus:border-[#F72568] outline-none text-white text-xs sm:text-sm placeholder-[#9297A3]"
                 />
               </div>
               <div>
-                <label className="block text-slate-700 font-semibold mb-1 text-xs">Event City & Date</label>
+                <label className="block text-[#9297A3] font-semibold mb-1 text-xs">Event City & Date</label>
                 <input
                   type="text"
                   placeholder="e.g. Bhubaneswar, 15 Dec 2026"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#0066CC] outline-none text-slate-900 text-xs sm:text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#30323B] bg-[#111318] focus:border-[#F72568] outline-none text-white text-xs sm:text-sm placeholder-[#9297A3]"
                 />
               </div>
               <div>
-                <label className="block text-slate-700 font-semibold mb-1 text-xs">Message / Sound Requirements</label>
+                <label className="block text-[#9297A3] font-semibold mb-1 text-xs">Message / Sound Requirements</label>
                 <textarea
                   rows={3}
                   required
-                  placeholder="Provide venue scale, guest count, or questions..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#0066CC] outline-none text-slate-900 text-xs sm:text-sm resize-none"
+                  placeholder="Provide occasion type, venue scale, guest count, or questions..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#30323B] bg-[#111318] focus:border-[#F72568] outline-none text-white text-xs sm:text-sm placeholder-[#9297A3] resize-none"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full btn-primary text-xs sm:text-sm py-2.5 font-semibold mt-2 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#F72568] hover:bg-[#FF477E] text-white font-bold text-xs sm:text-sm transition cursor-pointer shadow-md shadow-[#F72568]/20"
               >
                 Submit Inquiry
               </button>

@@ -23,6 +23,87 @@ def haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+@router.get("/featured", summary="Get the featured DJ for the homepage")
+async def get_featured_dj(db: AsyncSession = Depends(get_db)):
+    from app.models.payment import PlatformSetting
+    import uuid
+
+    # 1. Check Super Admin manual override
+    setting_res = await db.execute(select(PlatformSetting).where(PlatformSetting.key == "featured_vendor_id"))
+    setting = setting_res.scalar_one_or_none()
+
+    selected_vendor = None
+    is_manual = False
+
+    if setting and setting.value:
+        try:
+            v_uuid = uuid.UUID(setting.value.strip())
+            override_res = await db.execute(
+                select(VendorProfile)
+                .options(selectinload(VendorProfile.portfolio))
+                .where(and_(VendorProfile.id == v_uuid, VendorProfile.status == VendorStatus.approved))
+            )
+            selected_vendor = override_res.scalar_one_or_none()
+            if selected_vendor:
+                is_manual = True
+        except ValueError:
+            pass
+
+    # 2. Automatic selection if no override
+    if not selected_vendor:
+        auto_res = await db.execute(
+            select(VendorProfile)
+            .options(selectinload(VendorProfile.portfolio))
+            .where(VendorProfile.status == VendorStatus.approved)
+        )
+        vendors = auto_res.scalars().all()
+        if vendors:
+            def rank_score(v: VendorProfile):
+                bookings = v.total_bookings or 0
+                rating = v.average_rating or 0.0
+                reviews = v.total_reviews or 0
+                verified_bonus = 10.0 if v.is_verified else 0.0
+                return (bookings * 2.0) + (rating * math.log(1 + reviews)) + verified_bonus
+
+            selected_vendor = max(vendors, key=rank_score)
+
+    if not selected_vendor:
+        return {"has_featured": False, "dj": None}
+
+    showreel_url = None
+    if selected_vendor.portfolio:
+        for item in selected_vendor.portfolio:
+            if getattr(item, 'media_type', None) == 'video' or 'showreel' in (item.title or '').lower():
+                showreel_url = item.url
+                break
+        if not showreel_url and selected_vendor.portfolio:
+            showreel_url = selected_vendor.portfolio[0].url
+
+    specialties = selected_vendor.event_types or ["Wedding", "Sangeet", "Corporate"]
+
+    return {
+        "has_featured": True,
+        "is_manual_override": is_manual,
+        "dj": {
+            "id": str(selected_vendor.id),
+            "business_name": selected_vendor.business_name,
+            "owner_name": selected_vendor.owner_name,
+            "slug": selected_vendor.slug,
+            "city": selected_vendor.city,
+            "state": selected_vendor.state,
+            "profile_image_url": selected_vendor.profile_image_url,
+            "cover_image_url": selected_vendor.cover_image_url,
+            "average_rating": selected_vendor.average_rating or 4.9,
+            "total_reviews": selected_vendor.total_reviews or 0,
+            "total_bookings": selected_vendor.total_bookings or 0,
+            "is_verified": selected_vendor.is_verified,
+            "specialties": specialties[:3] if len(specialties) >= 3 else specialties,
+            "starting_price": float(selected_vendor.starting_price) if selected_vendor.starting_price else None,
+            "showreel_url": showreel_url,
+        }
+    }
+
+
 @router.get("", summary="List all approved DJs with filters")
 async def list_djs(
     city: Optional[str] = None,

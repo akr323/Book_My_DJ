@@ -18,9 +18,9 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: 'DJ Wale – Pan-India Professional DJ Booking Marketplace',
+  title: 'Book My DJ – India’s Premier DJ Booking Marketplace',
   description:
-    'Discover, compare and book professional DJs and sound equipment rentals across India for weddings, parties, corporate events, and festivals.',
+    'Book verified DJs, professional sound systems, and concert stage lighting across India for weddings, sangeet, parties, festivals, and corporate celebrations.',
 };
 
 export default function RootLayout({
@@ -30,7 +30,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`h-full ${inter.variable} ${outfit.variable}`}>
-      <body className="min-h-full flex flex-col font-sans bg-white text-[#171717] antialiased selection:bg-[#0084FF]/20 selection:text-[#0084FF]">
+      <body className="min-h-full flex flex-col font-sans bg-[#08090D] text-white antialiased selection:bg-[#F72568]/30 selection:text-white">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
