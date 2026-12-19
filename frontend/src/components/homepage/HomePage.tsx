@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import SearchBar from '@/components/common/SearchBar';
 import { djApi } from '@/lib/api';
+import { POPULAR_SEO_CITIES } from '@/lib/seo';
 import type { VendorCard } from '@/types';
 
 // Authentic event category photography matching reference
@@ -267,7 +268,7 @@ export default function HomePage() {
               {/* Small Category Label */}
               <div className="inline-flex items-center gap-2 text-xs font-black tracking-widest text-white/90 uppercase">
                 <span className="w-5 h-[2px] bg-[#F72568]" />
-                <span>INDIA&apos;S DJ BOOKING MARKETPLACE</span>
+                <span>BOOK MY DJ • INDIA&apos;S DJ BOOKING MARKETPLACE</span>
               </div>
 
               {/* Main Headline */}
@@ -278,7 +279,7 @@ export default function HomePage() {
 
               {/* Supporting Description */}
               <p className="text-sm sm:text-base text-[#9297A3] max-w-lg leading-relaxed font-normal">
-                Verified DJs, professional sound systems and stage lighting for weddings, sangeet, parties, festivals and corporate events.
+                On Book My DJ (BookMyDJ), hire verified DJs, professional sound systems, and stage lighting for weddings, sangeet, parties, festivals, and corporate events across India.
               </p>
 
               {/* Prominent Horizontal Frosted Search Panel */}
@@ -748,6 +749,39 @@ export default function HomePage() {
             </Link>
           </div>
 
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* 8. TOP CITIES SEO DISCOVERY LINKS                              */}
+      {/* ============================================================== */}
+      <section className="py-14 bg-[#08090D] text-white border-b border-[#30323B]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h2 className="font-display text-xl sm:text-2xl font-black text-white">
+                Book My DJ Across Top Cities in India
+              </h2>
+              <p className="text-xs text-[#9297A3] mt-1">
+                Explore verified wedding DJs, sound systems, and party setups by city.
+              </p>
+            </div>
+            <Link href="/explore" className="text-xs font-bold text-[#F72568] hover:underline">
+              View All Cities →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {POPULAR_SEO_CITIES.map((cityName) => (
+              <Link
+                key={cityName}
+                href={`/explore/${encodeURIComponent(cityName.toLowerCase())}`}
+                className="px-4 py-3 rounded-xl bg-[#111318] border border-[#30323B] hover:border-[#F72568] text-xs font-bold text-white/90 hover:text-white flex items-center justify-between transition-colors"
+              >
+                <span>DJs in {cityName}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#F72568]" />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -1,12 +1,21 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Search, BookOpen, CreditCard, Music, Shield, Award, Users, CheckCircle, ArrowRight } from 'lucide-react';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'How Book My DJ Works – Book Verified DJs & Sound Rigs Online',
+  description:
+    'See how Book My DJ works: compare verified DJ profiles, inspect JBL & RCF sound hardware, lock your event date with a 20% advance, and coordinate sound checks.',
+  path: '/how-it-works',
+});
 
 export default function HowItWorksPage() {
   const steps = [
     {
       num: '01',
       title: 'Search & Inspect Nearby Sound Rigs',
-      desc: 'Enter your event city or locality along with your date. DJ Wale displays registered sound operators and DJ businesses with inspected audio inventories in your region.',
+      desc: 'Enter your event city or locality along with your date. Book My DJ displays registered sound operators and DJ businesses with inspected audio inventories in your region.',
     },
     {
       num: '02',
@@ -31,7 +40,7 @@ export default function HowItWorksPage() {
         <div className="text-center">
           <span className="text-xs font-bold uppercase tracking-wider text-[#0066CC] block mb-1">Direct Marketplace Workflow</span>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            How DJ Wale Works
+            How Book My DJ Works
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto mt-2">
             A transparent booking platform connecting event organizers and families with verified sound hardware and DJ operators across India.

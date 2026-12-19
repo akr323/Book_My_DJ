@@ -1,4 +1,13 @@
+import type { Metadata } from 'next';
 import { Music2, ShieldCheck, Users, Target, Sparkles } from 'lucide-react';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'About Book My DJ – India’s Verified DJ Booking Platform',
+  description:
+    'Learn how Book My DJ connects event organizers across India with verified DJs, transparent sound equipment specs, and secure advance booking.',
+  path: '/about',
+});
 
 export default function AboutPage() {
   return (

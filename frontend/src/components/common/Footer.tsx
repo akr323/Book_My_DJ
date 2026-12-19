@@ -140,7 +140,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-[#30323B] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9297A3]">
-          <p>© {new Date().getFullYear()} Book My DJ. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Book My DJ (BookMyDJ). All rights reserved.</p>
           <div className="flex gap-6">
             <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
             <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>

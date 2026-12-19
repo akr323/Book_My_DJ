@@ -1,3 +1,12 @@
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Terms & Conditions',
+  description: 'Read the Book My DJ platform terms, booking lock policies, and vendor guidelines.',
+  path: '/terms',
+});
+
 export default function TermsPage() {
   return (
     <div className="min-h-screen pt-24 pb-20 bg-gray-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8">
@@ -7,7 +16,7 @@ export default function TermsPage() {
           <p>Last updated: November 2024</p>
           <h3 className="font-bold text-gray-900 dark:text-white text-base">1. Marketplace Platform</h3>
           <p>
-            DJ Wale acts as a technology intermediary connecting event hosts (&quot;Customers&quot;) with independent DJ operators and sound equipment rental providers (&quot;Vendors&quot;).
+            Book My DJ (BookMyDJ) acts as a technology intermediary connecting event hosts (&quot;Customers&quot;) with independent DJ operators and sound equipment rental providers (&quot;Vendors&quot;).
           </p>
           <h3 className="font-bold text-gray-900 dark:text-white text-base">2. Booking & Advance Payments</h3>
           <p>

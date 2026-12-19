@@ -1,3 +1,12 @@
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Privacy Policy',
+  description: 'Read the Book My DJ privacy policy covering customer and DJ partner data protection.',
+  path: '/privacy-policy',
+});
+
 export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen pt-24 pb-20 bg-gray-50 dark:bg-gray-950 px-4 sm:px-6 lg:px-8">
@@ -11,7 +20,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <h3 className="font-bold text-gray-900 dark:text-white text-base">2. Security of Payment Information</h3>
           <p>
-            DJ Wale does NOT store credit/debit card numbers or bank credentials on platform servers. All payment handling is securely delegated to Razorpay compliant with PCI-DSS standards.
+            Book My DJ (BookMyDJ) does NOT store credit/debit card numbers or bank credentials on platform servers. All payment handling is securely delegated to Razorpay compliant with PCI-DSS standards.
           </p>
           <h3 className="font-bold text-gray-900 dark:text-white text-base">3. Vendor Privacy Protection</h3>
           <p>

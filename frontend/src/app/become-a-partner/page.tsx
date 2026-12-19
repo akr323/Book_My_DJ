@@ -1,5 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheck, TrendingUp, Users, Zap, CheckCircle, ArrowRight } from 'lucide-react';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Become a DJ Partner – List Your Sound & DJ Business',
+  description:
+    'Join Book My DJ as a verified DJ owner or sound & lighting vendor. Get online wedding, sangeet, and corporate event bookings across India.',
+  path: '/become-a-partner',
+});
 
 export default function BecomeAPartnerPage() {
   const benefits = [
@@ -15,7 +24,7 @@ export default function BecomeAPartnerPage() {
         <div className="text-center">
           <span className="text-xs font-bold uppercase tracking-wider text-[#0066CC] block mb-1">Operator Onboarding</span>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">
-            Grow Your Sound & DJ Business with DJ Wale
+            Grow Your Sound &amp; DJ Business with Book My DJ
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto mt-2">
             Join India&apos;s verified marketplace for DJ owners, professional sound rental operators, and stage lighting companies.
