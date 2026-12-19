@@ -86,6 +86,16 @@ class OTPLoginVerifySchema(BaseModel):
     otp: str = Field(..., min_length=4, max_length=6)
 
 
+class EmailOTPSendSchema(BaseModel):
+    email: EmailStr
+    purpose: str = Field(default="login", pattern=r"^(login|verify)$")
+
+
+class EmailOTPVerifySchema(BaseModel):
+    email: EmailStr
+    otp: str = Field(..., min_length=4, max_length=6)
+
+
 class TokenRefreshSchema(BaseModel):
     refresh_token: str
 

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   Phone,
   Lock,
+  Mail,
   ArrowRight,
   ShieldCheck,
   Smartphone,
@@ -38,8 +39,8 @@ export default function LoginPage() {
   const [totpCode, setTotpCode] = useState('');
   const [mfaLoading, setMfaLoading] = useState(false);
 
-  // OTP Login state (Customer / DJ Vendor)
-  const [otpPhone, setOtpPhone] = useState('');
+  // OTP Login state (Customer / DJ Vendor / Admin via Email OTP)
+  const [otpEmail, setOtpEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
@@ -96,31 +97,31 @@ export default function LoginPage() {
     }
   };
 
-  // 3. Customer / DJ Owner OTP Send
+  // 3. Customer / DJ Owner Email OTP Send
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setOtpLoading(true);
 
     try {
-      const resp: any = await authApi.sendOtp(otpPhone);
+      const resp: any = await authApi.sendEmailOtp(otpEmail.trim(), 'login');
       setOtpSent(true);
-      if (resp.otp) setDebugOtp(resp.otp);
+      setDebugOtp(resp.debug_otp || '');
     } catch (err: any) {
-      setError(err.message || 'Failed to send OTP. Please check phone number.');
+      setError(err.message || 'Failed to send OTP. Please check your email address.');
     } finally {
       setOtpLoading(false);
     }
   };
 
-  // 4. Customer / DJ Owner OTP Verification
+  // 4. Customer / DJ Owner Email OTP Verification
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setOtpLoading(true);
 
     try {
-      const resp: any = await authApi.verifyOtp(otpPhone, otpCode);
+      const resp: any = await authApi.verifyEmailOtp(otpEmail.trim(), otpCode);
       await finishLogin(resp);
     } catch (err: any) {
       setError(err.message || 'Invalid verification OTP.');
@@ -202,7 +203,7 @@ export default function LoginPage() {
                     : 'text-[#9297A3] hover:text-white'
                 }`}
               >
-                Phone OTP Login
+                Email OTP Login
               </button>
             </div>
           )}
@@ -297,16 +298,16 @@ export default function LoginPage() {
             <form className="space-y-4" onSubmit={handlePasswordSubmit}>
               <div>
                 <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
-                  Phone Number
+                  Phone Number or Email
                 </label>
                 <div className="relative rounded-xl">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Phone className="h-4 w-4 text-[#F72568]" />
                   </div>
                   <input
-                    type="tel"
+                    type="text"
                     required
-                    placeholder="+919876543210"
+                    placeholder="+919876543210 or you@example.com"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
@@ -343,24 +344,24 @@ export default function LoginPage() {
               </button>
             </form>
           ) : (
-            /* SCREEN C: Customer / DJ Owner Fast Phone OTP Login */
+            /* SCREEN C: Customer / DJ Owner Fast Email OTP Login */
             <div className="space-y-4">
               {!otpSent ? (
                 <form onSubmit={handleSendOtp} className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
-                      Registered Phone Number
+                      Registered Email Address
                     </label>
                     <div className="relative rounded-xl">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Phone className="h-4 w-4 text-[#F72568]" />
+                        <Mail className="h-4 w-4 text-[#F72568]" />
                       </div>
                       <input
-                        type="tel"
+                        type="email"
                         required
-                        placeholder="+919876543210"
-                        value={otpPhone}
-                        onChange={(e) => setOtpPhone(e.target.value)}
+                        placeholder="you@example.com"
+                        value={otpEmail}
+                        onChange={(e) => setOtpEmail(e.target.value)}
                         className="block w-full pl-10 pr-3 py-2.5 border border-[#30323B] rounded-xl bg-[#111318] text-white placeholder-[#9297A3] text-xs focus:outline-none focus:border-[#F72568] transition"
                       />
                     </div>
@@ -368,20 +369,25 @@ export default function LoginPage() {
 
                   <button
                     type="submit"
-                    disabled={otpLoading || !otpPhone}
+                    disabled={otpLoading || !otpEmail.trim()}
                     className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20"
                   >
-                    {otpLoading ? 'Sending OTP...' : 'Send Verification OTP'}
+                    {otpLoading ? 'Sending OTP...' : 'Send Email OTP'}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4">
                   <div className="p-3 bg-[#111318] border border-[#30323B] rounded-xl text-xs text-[#9297A3] flex justify-between items-center">
-                    <span>OTP sent to: <strong className="text-white">{otpPhone}</strong></span>
+                    <span>OTP sent to: <strong className="text-white">{otpEmail}</strong></span>
                     <button
                       type="button"
-                      onClick={() => setOtpSent(false)}
+                      onClick={() => {
+                        setOtpSent(false);
+                        setOtpCode('');
+                        setDebugOtp('');
+                        setError('');
+                      }}
                       className="text-xs text-[#F72568] underline font-bold"
                     >
                       Change
@@ -396,7 +402,7 @@ export default function LoginPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
-                      Enter 6-Digit SMS OTP
+                      Enter 6-Digit Email OTP
                     </label>
                     <input
                       type="text"

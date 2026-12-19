@@ -30,14 +30,15 @@ export default function RegisterPage() {
 
     try {
       // 1. Register user
+      const emailClean = formData.email.trim();
       const tokens: any = await authApi.register({
         ...formData,
-        email: formData.email.trim() ? formData.email : undefined,
+        email: emailClean,
       });
       setRegisteredTokens(tokens);
 
-      // 2. Request OTP
-      const otpRes: any = await authApi.sendOtp(formData.phone);
+      // 2. Request Email OTP
+      const otpRes: any = await authApi.sendEmailOtp(emailClean, 'verify');
       if (otpRes.debug_otp) {
         setDebugOtp(otpRes.debug_otp);
       }
@@ -55,8 +56,15 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      await authApi.verifyOtp(formData.phone, otp);
-      if (registeredTokens) {
+      const resp: any = await authApi.verifyEmailOtp(formData.email.trim(), otp);
+      if (resp?.access_token && resp?.user) {
+        setAuth(resp.user, {
+          access_token: resp.access_token,
+          refresh_token: resp.refresh_token,
+          token_type: resp.token_type || 'bearer',
+        });
+        router.push('/customer/dashboard');
+      } else if (registeredTokens) {
         const userProfile: any = await authApi.me(registeredTokens.access_token);
         setAuth(userProfile, registeredTokens);
         router.push('/customer/dashboard');
@@ -143,7 +151,7 @@ export default function RegisterPage() {
 
               <div>
                 <label className="block text-xs font-bold text-[#9297A3] uppercase mb-1.5">
-                  Email Address (Optional)
+                  Email Address *
                 </label>
                 <div className="relative rounded-xl">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -151,6 +159,7 @@ export default function RegisterPage() {
                   </div>
                   <input
                     type="email"
+                    required
                     placeholder="ramesh@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -184,7 +193,7 @@ export default function RegisterPage() {
                 disabled={loading}
                 className="w-full flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-[#F72568] hover:bg-[#FF477E] transition-all disabled:opacity-50 shadow-lg shadow-[#F72568]/20 mt-2"
               >
-                {loading ? 'Creating Account...' : 'Continue to Phone Verification'}
+                {loading ? 'Creating Account...' : 'Continue to Email Verification'}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
@@ -194,9 +203,9 @@ export default function RegisterPage() {
                 <div className="w-12 h-12 bg-[#F72568]/15 border border-[#F72568]/30 text-[#F72568] rounded-full flex items-center justify-center mx-auto mb-3 shadow-xs">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
-                <h3 className="font-display text-base font-bold text-white">Verify Phone Number</h3>
+                <h3 className="font-display text-base font-bold text-white">Verify Email Address</h3>
                 <p className="text-xs text-[#9297A3] mt-1">
-                  OTP sent to <span className="font-semibold text-white">{formData.phone}</span>
+                  OTP sent to <span className="font-semibold text-white">{formData.email}</span>
                 </p>
                 {debugOtp && (
                   <p className="mt-2 text-xs text-[#F72568] bg-[#F72568]/10 border border-[#F72568]/30 p-2 rounded-lg font-mono">

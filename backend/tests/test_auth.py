@@ -1,4 +1,7 @@
+import asyncio
 import pytest
+from app.schemas.auth import EmailOTPSendSchema, EmailOTPVerifySchema
+from app.utils.email import send_otp_email
 from app.utils.security import hash_password, verify_password, create_access_token, decode_token, generate_booking_number, generate_slug
 
 def test_password_hashing():
@@ -27,4 +30,13 @@ def test_slug_generation():
     assert slug1 == "dj-rockers-sound-lights"
     slug2 = generate_slug("DJ Rohan", "1234")
     assert slug2 == "dj-rohan-1234"
+
+
+def test_email_otp_schemas_and_dev_fallback():
+    send_payload = EmailOTPSendSchema(email="test@example.com", purpose="login")
+    assert send_payload.email == "test@example.com"
+    verify_payload = EmailOTPVerifySchema(email="test@example.com", otp="123456")
+    assert verify_payload.otp == "123456"
+    sent = asyncio.run(send_otp_email("test@example.com", "123456", purpose="login"))
+    assert sent is False
 

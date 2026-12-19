@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, func
 from datetime import datetime, timedelta
+import secrets
 import uuid
 
 from app.database import get_db
@@ -13,8 +14,10 @@ from app.schemas.auth import (
     OTPVerifySchema, TokenSchema, TokenRefreshSchema,
     PasswordResetRequestSchema, PasswordResetSchema, UserResponseSchema,
     LoginResponseSchema, MFAVerifyTOTPSchema,
-    OTPLoginSendSchema, OTPLoginVerifySchema
+    OTPLoginSendSchema, OTPLoginVerifySchema,
+    EmailOTPSendSchema, EmailOTPVerifySchema,
 )
+from app.utils.email import send_otp_email
 from app.utils.security import (
     hash_password, verify_password, create_access_token,
     create_refresh_token, decode_token, generate_otp, generate_slug,
@@ -38,15 +41,16 @@ async def register(data: UserRegisterSchema, db: AsyncSession = Depends(get_db))
         raise HTTPException(status_code=400, detail="Phone number already registered")
 
     # Check email uniqueness if provided
-    if data.email:
-        result = await db.execute(select(User).where(User.email == data.email))
+    email_clean = data.email.strip().lower() if data.email else None
+    if email_clean:
+        result = await db.execute(select(User).where(func.lower(User.email) == email_clean))
         if result.scalar_one_or_none():
             raise HTTPException(status_code=400, detail="Email already registered")
 
     user = User(
         id=uuid.uuid4(),
         phone=data.phone,
-        email=data.email,
+        email=email_clean,
         full_name=data.full_name,
         password_hash=hash_password(data.password),
         role=data.role,
@@ -73,7 +77,8 @@ async def register(data: UserRegisterSchema, db: AsyncSession = Depends(get_db))
     await db.commit()
     await db.refresh(user)
 
-    token_data = {"sub": str(user.id), "role": user.role}
+    role_value = user.role.value if hasattr(user.role, "value") else str(user.role)
+    token_data = {"sub": str(user.id), "role": role_value}
     return TokenSchema(
         access_token=create_access_token(token_data),
         refresh_token=create_refresh_token(token_data),
@@ -82,11 +87,14 @@ async def register(data: UserRegisterSchema, db: AsyncSession = Depends(get_db))
 
 @router.post("/login", response_model=LoginResponseSchema)
 async def login(data: UserLoginSchema, request: Request, db: AsyncSession = Depends(get_db)):
-    phone_clean = data.phone.strip()
-    digits = "".join(filter(str.isdigit, phone_clean))
-    last10 = digits[-10:] if len(digits) >= 10 else digits
-    phone_variants = list(set([phone_clean, digits, last10, f"+91{last10}"]))
-    result = await db.execute(select(User).where(User.phone.in_(phone_variants)))
+    identifier = data.phone.strip()
+    if "@" in identifier:
+        result = await db.execute(select(User).where(func.lower(User.email) == identifier.lower()))
+    else:
+        digits = "".join(filter(str.isdigit, identifier))
+        last10 = digits[-10:] if len(digits) >= 10 else digits
+        phone_variants = list(set([identifier, digits, last10, f"+91{last10}"]))
+        result = await db.execute(select(User).where(User.phone.in_(phone_variants)))
     user = result.scalars().first()
 
     if not user or not verify_password(data.password, user.password_hash):
@@ -201,6 +209,97 @@ async def verify_mfa_totp(data: MFAVerifyTOTPSchema, request: Request, db: Async
     await db.commit()
 
     token_data = {"sub": str(user.id), "role": user.role.value if hasattr(user.role, 'value') else str(user.role)}
+    return LoginResponseSchema(
+        access_token=create_access_token(token_data),
+        refresh_token=create_refresh_token(token_data),
+        user=UserResponseSchema.from_orm(user),
+    )
+
+
+@router.post("/email-otp/send")
+async def send_email_otp(data: EmailOTPSendSchema, db: AsyncSession = Depends(get_db)):
+    """Send 6-digit verification OTP to registered user's email address."""
+    email_clean = data.email.strip().lower()
+    result = await db.execute(select(User).where(func.lower(User.email) == email_clean))
+    user = result.scalars().first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="Email address is not registered. Please sign up.")
+
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Account suspended. Contact support.")
+
+    if user.role == UserRole.super_admin:
+        raise HTTPException(
+            status_code=403,
+            detail="Super Admin must use password and Google Authenticator login.",
+        )
+
+    otp = generate_otp()
+    user.otp_code = otp
+    user.otp_expires_at = datetime.utcnow() + timedelta(minutes=10)
+    await db.commit()
+
+    try:
+        sent_via_smtp = await send_otp_email(email_clean, otp, purpose=data.purpose)
+    except Exception as exc:
+        user.otp_code = None
+        user.otp_expires_at = None
+        await db.commit()
+        print(f"[Email OTP Error] Failed sending to {email_clean}: {exc}")
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to send OTP email right now. Please check email settings or try again.",
+        )
+
+    resp = {
+        "message": f"Verification OTP sent to {email_clean}",
+        "role": user.role.value if hasattr(user.role, "value") else str(user.role),
+    }
+    if settings.ENVIRONMENT == "development" and not sent_via_smtp:
+        resp["debug_otp"] = otp
+
+    return resp
+
+
+@router.post("/email-otp/verify", response_model=LoginResponseSchema)
+async def verify_email_otp(data: EmailOTPVerifySchema, db: AsyncSession = Depends(get_db)):
+    """Verify email OTP and authenticate Customer, DJ Business Owner, or Admin."""
+    email_clean = data.email.strip().lower()
+    result = await db.execute(select(User).where(func.lower(User.email) == email_clean))
+    user = result.scalars().first()
+
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="User not found or inactive")
+
+    if user.role == UserRole.super_admin:
+        raise HTTPException(
+            status_code=403,
+            detail="Super Admin must use password and Google Authenticator login.",
+        )
+
+    if not user.otp_code or not user.otp_expires_at:
+        raise HTTPException(status_code=400, detail="OTP not found or expired. Request a new one.")
+
+    if datetime.utcnow() > user.otp_expires_at:
+        user.otp_code = None
+        user.otp_expires_at = None
+        await db.commit()
+        raise HTTPException(status_code=400, detail="OTP expired. Request a new one.")
+
+    if not secrets.compare_digest(user.otp_code, data.otp.strip()):
+        raise HTTPException(status_code=400, detail="Incorrect OTP. Please try again.")
+
+    user.otp_code = None
+    user.otp_expires_at = None
+    user.is_email_verified = True
+    user.is_verified = True
+    user.last_login = datetime.utcnow()
+    await db.commit()
+    await db.refresh(user)
+
+    role_value = user.role.value if hasattr(user.role, "value") else str(user.role)
+    token_data = {"sub": str(user.id), "role": role_value}
     return LoginResponseSchema(
         access_token=create_access_token(token_data),
         refresh_token=create_refresh_token(token_data),

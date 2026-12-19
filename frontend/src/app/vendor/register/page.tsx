@@ -187,10 +187,11 @@ export default function VendorRegisterPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#6B7280] mb-1">
-                    Email Address
+                    Email Address *
                   </label>
                   <input
                     type="email"
+                    required
                     placeholder="dj@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}

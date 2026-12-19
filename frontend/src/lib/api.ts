@@ -122,6 +122,10 @@ export const authApi = {
     request('/api/auth/login-otp/send', { method: 'POST', body: JSON.stringify({ phone }) }),
   verifyLoginOtp: (phone: string, otp: string) =>
     request('/api/auth/login-otp/verify', { method: 'POST', body: JSON.stringify({ phone, otp }) }),
+  sendEmailOtp: (email: string, purpose: 'login' | 'verify' = 'login') =>
+    request('/api/auth/email-otp/send', { method: 'POST', body: JSON.stringify({ email, purpose }) }),
+  verifyEmailOtp: (email: string, otp: string) =>
+    request('/api/auth/email-otp/verify', { method: 'POST', body: JSON.stringify({ email, otp }) }),
   sendOtp: (phone: string) =>
     request('/api/auth/send-otp', { method: 'POST', body: JSON.stringify({ phone }) }),
   verifyOtp: (phone: string, otp: string) =>
